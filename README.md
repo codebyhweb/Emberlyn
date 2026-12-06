@@ -41,7 +41,7 @@ emberlynapp/
 ## Getting Started
 
 ```bash
-git clone https://github.com/codebyhweb/emberlynapp
+git clone https://github.com/codebyhweb/Emberlyn
 ```
 
 ```
