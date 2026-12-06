@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Center — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="security()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <h1 class="text-xl font-bold text-white mb-5">Security Center</h1>
+
+    <div class="flex flex-wrap gap-2 mb-5">
+      <button
+        @click="severity='all'; load()"
+        class="text-xs rounded-full px-3 py-1.5"
+        :class="severity === 'all' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-800 text-slate-400'">All</button>
+      <template x-for="s in ['info','warning','critical']" :key="s">
+        <button
+          @click="severity=s; load()"
+          class="text-xs rounded-full px-3 py-1.5"
+          :class="severity === s ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-800 text-slate-400'"
+          x-text="s"></button>
+      </template>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">Event</th>
+            <th class="text-left px-4 py-3">Severity</th>
+            <th class="text-left px-4 py-3">Admin</th>
+            <th class="text-left px-4 py-3">IP</th>
+            <th class="text-left px-4 py-3">Time</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="e in events" :key="e.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3">
+                <span class="font-mono text-xs" x-text="e.event_type"></span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="e.severity === 'critical' ? 'bg-red-500/15 text-red-400' : e.severity === 'warning' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-700 text-slate-300'"
+                      x-text="e.severity"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="e.admin_email || '—'"></td>
+              <td class="px-4 py-3 font-mono text-xs" x-text="e.ip_address || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(e.created_at)"></td>
+            </tr>
+          </template>
+          <template x-if="events.length === 0">
+            <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No security events.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function security() {
+      return {
+        events: [], severity: 'all',
+        async init() {
+          await AylamAdmin.boot('security');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/security/events?severity=' + this.severity + '&limit=100');
+            this.events = data.events || [];
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

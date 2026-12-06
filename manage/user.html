@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="userDetail()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!u"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="u">
+      <div>
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="text-2xl font-bold text-white" x-text="u.name"></div>
+            <div class="text-sm text-slate-400 mt-1" x-text="u.email"></div>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                    :class="u.status === 'banned' ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'"
+                    x-text="u.status"></span>
+              <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-sky-500/15 text-sky-400"
+                    x-text="u.is_verified ? 'verified' : 'unverified'"></span>
+              <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-slate-700/60 text-slate-300"
+                    x-text="'pair #' + (u.pair_id || 'none')"></span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <template x-if="AylamAdmin.can('users.delete')">
+              <template x-if="u.status !== 'banned'">
+                <button @click="suspend()" class="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Suspend</button>
+              </template>
+              <template x-if="u.status === 'banned'">
+                <button @click="reactivate()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Reactivate</button>
+              </template>
+            </template>
+            <template x-if="AylamAdmin.can('users.edit')">
+              <button @click="forceLogout()" class="bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Force logout</button>
+              <button @click="resetLink()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Reset link</button>
+              <button @click="toggleVerify()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg"
+                      x-text="u.is_verified ? 'Unverify' : 'Verify'"></button>
+            </template>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Last login</div>
+            <div class="text-lg font-semibold text-white mt-1" x-text="u.account ? AylamAdmin.timeAgo(u.account.last_login) : '—'"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Active devices</div>
+            <div class="text-lg font-semibold text-white mt-1" x-text="u.account ? u.account.device_count : 0"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Subscription</div>
+            <div class="text-lg font-semibold text-white mt-1"
+                 x-text="u.subscription ? (u.subscription.plan_name + ' (' + u.subscription.status + ')') : 'None'"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Created</div>
+            <div class="text-sm font-semibold text-white mt-1" x-text="AylamAdmin.timeAgo(u.created_at)"></div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Activity</div>
+            <div class="space-y-2 text-sm text-slate-400">
+              <div class="flex justify-between"><span>Messages sent</span><span class="text-white" x-text="u.activity.messages_sent ?? 0"></span></div>
+              <div class="flex justify-between"><span>Memories created</span><span class="text-white" x-text="u.activity.memories_created ?? 0"></span></div>
+              <div class="flex justify-between"><span>Moods logged</span><span class="text-white" x-text="u.activity.moods_logged ?? 0"></span></div>
+              <div class="flex justify-between"><span>Tasks completed</span><span class="text-white" x-text="u.activity.tasks_completed ?? 0"></span></div>
+              <div class="flex justify-between"><span>Expenses added</span><span class="text-white" x-text="u.activity.expenses_added ?? 0"></span></div>
+              <div class="flex justify-between"><span>AI messages</span><span class="text-white" x-text="u.activity.ai_messages ?? 0"></span></div>
+              <div class="flex justify-between"><span>Vault items</span><span class="text-white" x-text="u.activity.vault_items ?? 0"></span></div>
+              <div class="flex justify-between"><span>Support tickets</span><span class="text-white" x-text="u.activity.support_tickets ?? 0"></span></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-sm font-semibold text-slate-300">Notes</div>
+              <button @click="noteOpen = true" class="text-xs text-emerald-400 hover:underline">+ Add</button>
+            </div>
+            <div class="space-y-3">
+              <template x-for="n in notes" :key="n.id">
+                <div class="bg-slate-800/50 rounded-lg p-3 text-sm">
+                  <div class="text-slate-300" x-text="n.note"></div>
+                  <div class="text-xs text-slate-500 mt-1">
+                    <span x-text="AylamAdmin.timeAgo(n.created_at)"></span>
+                    <span class="text-slate-600"> · </span>
+                    <span x-text="n.visibility"></span>
+                  </div>
+                </div>
+              </template>
+              <template x-if="notes.length === 0"><div class="text-xs text-slate-500">No notes yet.</div></template>
+            </div>
+
+            <div x-show="noteOpen" class="mt-4">
+              <textarea x-model="noteText" rows="3" placeholder="Internal note…"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 placeholder-slate-500"></textarea>
+              <button @click="addNote()" class="mt-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Save note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function userDetail() {
+      return {
+        u: null, notes: [], error: null, noteOpen: false, noteText: '',
+        id: parseInt(new URLSearchParams(location.search).get('id') || '0', 10),
+        async init() {
+          await AylamAdmin.boot('users');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/users/' + this.id);
+            this.u = data;
+            this.notes = data.notes || [];
+          } catch (e) { this.error = e.message; }
+        },
+        async suspend() {
+          if (!confirm('Suspend this user and revoke all sessions?')) return;
+          try {
+            await AylamAdmin.api('/admin/users/suspend', { method: 'PUT', body: { user_id: this.id } });
+            AylamAdmin.toast('User suspended.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async reactivate() {
+          try {
+            await AylamAdmin.api('/admin/users/reactivate', { method: 'PUT', body: { user_id: this.id } });
+            AylamAdmin.toast('User reactivated.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async forceLogout() {
+          if (!confirm('Force logout on all devices?')) return;
+          try {
+            await AylamAdmin.api('/admin/users/force-logout', { method: 'POST', body: { user_id: this.id } });
+            AylamAdmin.toast('All sessions revoked.');
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async resetLink() {
+          try {
+            const data = await AylamAdmin.api('/admin/users/reset-link', { method: 'POST', body: { user_id: this.id } });
+            prompt('Reset token (scope=user_reset):', data.reset_token);
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async toggleVerify() {
+          try {
+            await AylamAdmin.api('/admin/users/verify', { method: 'PUT', body: { user_id: this.id } });
+            AylamAdmin.toast('Verification updated.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async addNote() {
+          if (!this.noteText.trim()) return;
+          try {
+            await AylamAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'user', target_id: this.id, note: this.noteText, visibility: 'internal' } });
+            this.noteText = ''; this.noteOpen = false;
+            AylamAdmin.toast('Note added.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

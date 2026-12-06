@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queue Monitor — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="queue()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Queue Monitor</h1>
+      <button @click="retryFailed()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Retry failed</button>
+    </div>
+    <div class="flex items-center gap-2 mb-4">
+      <select x-model="queueFilter" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All queues</option>
+        <option value="notifications">Notifications</option>
+        <option value="ai">AI</option>
+        <option value="analytics">Analytics</option>
+        <option value="billing">Billing</option>
+        <option value="email">Email</option>
+        <option value="default">Default</option>
+      </select>
+      <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All statuses</option>
+        <option value="queued">Queued</option>
+        <option value="processing">Processing</option>
+        <option value="succeeded">Succeeded</option>
+        <option value="failed">Failed</option>
+        <option value="retrying">Retrying</option>
+      </select>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-500 uppercase">Backlog</div>
+        <div class="text-2xl font-bold text-amber-400 mt-1" x-text="AylamAdmin.fmt(summary.backlog)"></div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-500 uppercase">Failed</div>
+        <div class="text-2xl font-bold text-red-400 mt-1" x-text="AylamAdmin.fmt(summary.failed_total)"></div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-500 uppercase">Processed (24h)</div>
+        <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(worker.processed_24h)"></div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-500 uppercase">Worker health</div>
+        <div class="text-2xl font-bold mt-1" :class="summary.backlog > 500 ? 'text-red-400' : 'text-emerald-400'"
+             x-text="summary.backlog > 500 ? 'backlogged' : 'healthy'"></div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden mb-6">
+      <div class="px-5 py-4 text-sm font-semibold text-slate-300 border-b border-slate-800">Per-queue status</div>
+      <div class="grid md:grid-cols-3 gap-3 p-4">
+        <template x-for="(counts, q) in summary.by_queue" :key="q">
+          <div class="bg-slate-800/50 rounded-lg p-3 text-xs">
+            <div class="font-semibold text-slate-300 mb-1 capitalize" x-text="q"></div>
+            <div class="flex justify-between text-slate-400"><span>Queued</span><span x-text="counts.queued"></span></div>
+            <div class="flex justify-between text-slate-400"><span>Processing</span><span x-text="counts.processing"></span></div>
+            <div class="flex justify-between text-slate-400"><span>Failed</span><span x-text="counts.failed"></span></div>
+            <div class="flex justify-between text-slate-400"><span>Total</span><span x-text="counts.total"></span></div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Queue</th>
+            <th class="text-left px-4 py-3">Type</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Attempts</th>
+            <th class="text-left px-4 py-3">Error</th>
+            <th class="text-left px-4 py-3">Available</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="j in items" :key="j.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="j.id"></td>
+              <td class="px-4 py-3 text-xs" x-text="j.queue"></td>
+              <td class="px-4 py-3 text-xs" x-text="j.job_type"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="j.status === 'succeeded' ? 'bg-emerald-500/15 text-emerald-400' : j.status === 'failed' ? 'bg-red-500/15 text-red-400' : j.status === 'processing' ? 'bg-sky-500/15 text-sky-400' : j.status === 'retrying' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-700/60 text-slate-300'"
+                      x-text="j.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="j.attempts + '/' + j.max_attempts"></td>
+              <td class="px-4 py-3 text-xs max-w-xs truncate" x-text="j.error || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(j.available_at)"></td>
+              <td class="px-4 py-3 text-right">
+                <template x-if="j.status === 'failed' || j.status === 'retrying'">
+                  <button @click="retry(j)" class="text-xs text-emerald-400 hover:underline">Retry</button>
+                </template>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No jobs found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function queue() {
+      return {
+        items: [], summary: { by_queue: {}, backlog: 0, failed_total: 0 }, worker: { processed_24h: 0 },
+        queueFilter: '', status: '', error: null,
+        async init() {
+          await AylamAdmin.boot('queue');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams();
+            if (this.queueFilter) params.set('queue', this.queueFilter);
+            if (this.status) params.set('status', this.status);
+            const data = await AylamAdmin.api('/admin/queue?' + params.toString());
+            this.items = data.items || [];
+            this.summary = data.summary || { by_queue: {}, backlog: 0, failed_total: 0 };
+            this.worker = data.worker_health || { processed_24h: 0 };
+          } catch (e) { this.error = e.message; }
+        },
+        async retry(j) {
+          try {
+            await AylamAdmin.api('/admin/queue/retry', { method: 'POST', body: { id: j.id } });
+            AylamAdmin.toast('Job requeued.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async retryFailed() {
+          try {
+            const data = await AylamAdmin.api('/admin/queue/retry-failed', { method: 'POST' });
+            AylamAdmin.toast(data.message);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

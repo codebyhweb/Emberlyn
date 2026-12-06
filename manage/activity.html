@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Logs — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="activity()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <h1 class="text-xl font-bold text-white mb-5">Audit Logs</h1>
+
+    <div class="flex flex-wrap items-center gap-2 mb-5">
+      <input type="text" x-model="action" placeholder="Filter by action…"
+             class="text-sm rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-64" />
+      <button @click="page=0; load()" class="text-xs bg-emerald-500 text-slate-950 font-semibold rounded-lg px-3 py-2">Filter</button>
+      <span class="text-xs text-slate-500" x-text="total + ' records'"></span>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">Admin</th>
+            <th class="text-left px-4 py-3">Action</th>
+            <th class="text-left px-4 py-3">Target</th>
+            <th class="text-left px-4 py-3">IP</th>
+            <th class="text-left px-4 py-3">Time</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="a in items" :key="a.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs" x-text="a.admin_name || a.admin_email || 'system'"></td>
+              <td class="px-4 py-3"><span class="font-mono text-xs" x-text="a.action"></span></td>
+              <td class="px-4 py-3 text-xs" x-text="(a.target_type || '—') + (a.target_id ? ' #' + a.target_id : '')"></td>
+              <td class="px-4 py-3 font-mono text-xs" x-text="a.ip_address || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(a.created_at)"></td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No activity.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center gap-3 mt-4">
+      <button @click="page > 0 && (page--, load())" :disabled="page===0"
+              class="text-xs bg-slate-800 text-slate-300 rounded-lg px-4 py-2 disabled:opacity-40">← Prev</button>
+      <span class="text-xs text-slate-500">Page <span x-text="page + 1"></span></span>
+      <button @click="page++, load()" class="text-xs bg-slate-800 text-slate-300 rounded-lg px-4 py-2">Next →</button>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function activity() {
+      return {
+        items: [], total: 0, page: 0, action: '',
+        async init() {
+          await AylamAdmin.boot('activity');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/activity?limit=50&offset=' + this.page * 50 + (this.action ? '&action=' + encodeURIComponent(this.action) : ''));
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cases — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="cases()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Investigation Cases</h1>
+      <div class="flex items-center gap-2">
+        <button @click="createOpen = !createOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">+ New case</button>
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All statuses</option>
+          <option value="open">Open</option>
+          <option value="investigating">Investigating</option>
+          <option value="resolved">Resolved</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
+    </div>
+
+    <div x-show="createOpen" class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-5">
+      <div class="grid md:grid-cols-4 gap-3">
+        <input x-model="newCase.case_type" placeholder="Case type (e.g. harassment)"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <input x-model="newCase.related_entity_type" placeholder="Entity type (message/user…)"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <input x-model="newCase.related_entity_id" type="number" placeholder="Entity ID"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <button @click="createCase()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Create</button>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden mb-6">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Type</th>
+            <th class="text-left px-4 py-3">Related</th>
+            <th class="text-left px-4 py-3">Assigned admin</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Created</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="c in items" :key="c.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="c.id"></td>
+              <td class="px-4 py-3" x-text="c.case_type"></td>
+              <td class="px-4 py-3 text-xs" x-text="(c.related_entity_type || '—') + (c.related_entity_id ? ' #' + c.related_entity_id : '')"></td>
+              <td class="px-4 py-3 text-xs" x-text="c.assigned_email || ('admin #' + c.assigned_admin_id)"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="c.status === 'investigating' ? 'bg-sky-500/15 text-sky-400' : c.status === 'resolved' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'"
+                      x-text="c.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(c.created_at)"></td>
+              <td class="px-4 py-3 text-right">
+                <button @click="update(c)" class="text-xs text-sky-400 hover:underline mr-3">Advance</button>
+                <a :href="'#'" @click.prevent="showCase(c.id)" class="text-xs text-emerald-400 hover:underline">Details</a>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No cases found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Case detail drawer -->
+    <div x-show="detail" class="fixed inset-0 bg-black/60 z-40" @click="detail = null"></div>
+    <div x-show="detail" class="fixed inset-y-0 right-0 w-full max-w-md bg-slate-900 border-l border-slate-800 z-50 overflow-y-auto p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="text-lg font-bold text-white" x-text="'Case #' + (detail && detail.id)"></div>
+        <button @click="detail = null" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <template x-if="detail">
+        <div class="space-y-4 text-sm">
+          <div class="bg-slate-800/50 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Type</div>
+            <div class="text-white" x-text="detail.case_type"></div>
+            <div class="text-xs text-slate-500 mt-2">Related</div>
+            <div class="text-slate-300" x-text="(detail.related_entity_type || '—') + (detail.related_entity_id ? ' #' + detail.related_entity_id : '')"></div>
+            <div class="text-xs text-slate-500 mt-2">Status</div>
+            <div class="text-slate-300" x-text="detail.status"></div>
+            <div class="text-xs text-slate-500 mt-2">Created</div>
+            <div class="text-slate-300" x-text="AylamAdmin.timeAgo(detail.created_at)"></div>
+          </div>
+          <div class="text-sm font-semibold text-slate-300">Moderation history</div>
+          <template x-for="h in detail.moderation_history || []" :key="h.id">
+            <div class="bg-slate-800/50 rounded-lg p-3 text-xs">
+              <span class="text-slate-300" x-text="h.action + ' · ' + h.entity_type + ' #' + h.entity_id"></span>
+              <div class="text-slate-500 mt-1" x-text="(h.reason || 'no reason') + ' · ' + AylamAdmin.timeAgo(h.created_at)"></div>
+            </div>
+          </template>
+          <template x-if="!(detail.moderation_history || []).length">
+            <div class="text-xs text-slate-500">No moderation history.</div>
+          </template>
+          <div class="text-sm font-semibold text-slate-300">Notes</div>
+          <template x-for="n in detail.notes || []" :key="n.id">
+            <div class="bg-slate-800/50 rounded-lg p-3 text-xs">
+              <div class="text-slate-300" x-text="n.note"></div>
+              <div class="text-slate-500 mt-1" x-text="AylamAdmin.timeAgo(n.created_at)"></div>
+            </div>
+          </template>
+          <template x-if="!(detail.notes || []).length">
+            <div class="text-xs text-slate-500">No notes.</div>
+          </template>
+          <textarea x-model="noteText" rows="3" placeholder="Add note…"
+                    class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 placeholder-slate-500"></textarea>
+          <button @click="addNote()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Add note</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function cases() {
+      return {
+        items: [], total: 0, status: '', error: null, createOpen: false,
+        newCase: { case_type: '', related_entity_type: '', related_entity_id: '' },
+        detail: null, noteText: '',
+        async init() {
+          await AylamAdmin.boot('cases');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams();
+            if (this.status) params.set('status', this.status);
+            const data = await AylamAdmin.api('/admin/cases?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async createCase() {
+          try {
+            await AylamAdmin.api('/admin/cases/create', { method: 'POST', body: this.newCase });
+            AylamAdmin.toast('Case created.');
+            this.createOpen = false;
+            this.newCase = { case_type: '', related_entity_type: '', related_entity_id: '' };
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async update(c) {
+          const next = { open: 'investigating', investigating: 'resolved', resolved: 'archived' }[c.status] || 'open';
+          try {
+            await AylamAdmin.api('/admin/cases/update', { method: 'PUT', body: { case_id: c.id, status: next } });
+            AylamAdmin.toast('Case #' + c.id + ' → ' + next);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async showCase(id) {
+          try {
+            this.detail = await AylamAdmin.api('/admin/cases/' + id);
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async addNote() {
+          if (!this.noteText.trim() || !this.detail) return;
+          try {
+            await AylamAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'case', target_id: this.detail.id, note: this.noteText, visibility: 'internal' } });
+            this.noteText = '';
+            AylamAdmin.toast('Note added.');
+            await this.showCase(this.detail.id);
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

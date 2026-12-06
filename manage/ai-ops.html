@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Ops — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="aiOps()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">AI Operations</h1>
+      <div class="flex items-center gap-2">
+        <button @click="runCostControl()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Run cost control</button>
+      </div>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Requests (30d)</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.totals.requests)"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Tokens (30d)</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.totals.tokens)"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Cost (30d)</div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1">$<span x-text="d.totals.cost.toFixed(4)"></span></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Avg response</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="Math.round(d.totals.avg_response_time) + 'ms'"></div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Cost by model</div>
+            <div class="space-y-2 text-sm">
+              <template x-for="m in d.by_model" :key="m.model_name">
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-400" x-text="m.model_name"></span>
+                  <span class="text-slate-200" x-text="'$' + m.cost.toFixed(4) + ' · ' + AylamAdmin.fmt(m.tokens) + ' tok'"></span>
+                </div>
+              </template>
+              <template x-if="d.by_model.length === 0"><div class="text-xs text-slate-500">No AI usage yet.</div></template>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Cost by feature</div>
+            <div class="space-y-2 text-sm">
+              <template x-for="f in d.by_feature" :key="f.feature">
+                <div class="flex justify-between">
+                  <span class="text-slate-400" x-text="f.feature"></span>
+                  <span class="text-slate-200" x-text="'$' + f.cost.toFixed(4) + ' · ' + AylamAdmin.fmt(f.requests) + ' req'"></span>
+                </div>
+              </template>
+              <template x-if="d.by_feature.length === 0"><div class="text-xs text-slate-500">No AI usage yet.</div></template>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Daily AI cost</div>
+          <div x-html="AylamAdmin.lineChart(Object.keys(d.daily_cost), Object.values(d.daily_cost), { color: '#0ea5e9', fill: '#0ea5e9' })"></div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Active models & switching</div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <template x-for="(model, tier) in d.current_models" :key="tier">
+              <div class="bg-slate-800/50 rounded-lg p-3 flex items-center justify-between">
+                <span class="text-xs uppercase text-slate-500" x-text="tier"></span>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm text-slate-200" x-text="model"></span>
+                  <template x-if="AylamAdmin.can('aiops.manage')">
+                    <input x-model="override[tier]" placeholder="override"
+                           class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-2 py-1 w-40 placeholder-slate-600" />
+                    <button @click="switchModel(tier)" class="text-xs text-emerald-400 hover:underline">Apply</button>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function aiOps() {
+      return {
+        d: null, error: null, override: {},
+        async init() {
+          await AylamAdmin.boot('ai-ops');
+          await this.load();
+        },
+        async load() {
+          try {
+            this.d = await AylamAdmin.api('/admin/ai-ops/usage');
+            this.d.by_model = this.d.by_model || [];
+            this.d.by_feature = this.d.by_feature || [];
+            this.d.daily_cost = this.d.daily_cost || {};
+          } catch (e) { this.error = e.message; }
+        },
+        async switchModel(tier) {
+          try {
+            await AylamAdmin.api('/admin/ai-ops/switch-model', { method: 'POST', body: { tier, model: this.override[tier] } });
+            AylamAdmin.toast('Model switched.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async runCostControl() {
+          try {
+            const data = await AylamAdmin.api('/admin/ai-ops/cost-control', { method: 'POST' });
+            AylamAdmin.toast('Cost control applied: ' + (data.applied ? data.applied.length : 0) + ' switches.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

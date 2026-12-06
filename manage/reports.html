@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="reports()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Abuse Reports</h1>
+      <div class="flex items-center gap-2">
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All statuses</option>
+          <option value="open">Open</option>
+          <option value="investigating">Investigating</option>
+          <option value="resolved">Resolved</option>
+          <option value="escalated">Escalated</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select x-model="entityType" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All types</option>
+          <option value="message">Message</option>
+          <option value="moment">Moment</option>
+          <option value="comment">Comment</option>
+          <option value="ai_message">AI message</option>
+          <option value="media">Media</option>
+          <option value="user">User</option>
+          <option value="couple">Couple</option>
+        </select>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Reporter</th>
+            <th class="text-left px-4 py-3">Type</th>
+            <th class="text-left px-4 py-3">Entity</th>
+            <th class="text-left px-4 py-3">Reason</th>
+            <th class="text-left px-4 py-3">Details</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Created</th>
+            <th class="text-left px-4 py-3">Set status</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="r in items" :key="r.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="r.id"></td>
+              <td class="px-4 py-3 text-xs" x-text="r.reporter_name || r.reporter_user_id"></td>
+              <td class="px-4 py-3" x-text="r.reported_entity_type"></td>
+              <td class="px-4 py-3 text-xs font-mono" x-text="r.reported_entity_id"></td>
+              <td class="px-4 py-3 text-xs" x-text="r.reason"></td>
+              <td class="px-4 py-3 text-xs max-w-xs truncate" x-text="r.details || '—'"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="r.status === 'open' ? 'bg-amber-500/15 text-amber-400' : r.status === 'resolved' || r.status === 'closed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'"
+                      x-text="r.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(r.created_at)"></td>
+              <td class="px-4 py-3">
+                <select @change="setStatus(r, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-1 py-1">
+                  <option value="" disabled selected>—</option>
+                  <option value="open">Open</option>
+                  <option value="investigating">Investigating</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="escalated">Escalated</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="9" class="px-4 py-6 text-center text-slate-500">No reports found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-xs text-slate-400">
+      <span x-text="'Total: ' + total"></span>
+      <div class="flex gap-2">
+        <button @click="page = Math.max(1, page - 1); load()" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+        <button @click="page++; load()" :disabled="page * limit >= total"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function reports() {
+      return {
+        items: [], total: 0, status: '', entityType: '', page: 1, limit: 50, error: null,
+        async init() {
+          await AylamAdmin.boot('reports');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.status) params.set('status', this.status);
+            if (this.entityType) params.set('entity_type', this.entityType);
+            const data = await AylamAdmin.api('/admin/reports?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async setStatus(r, status) {
+          try {
+            await AylamAdmin.api('/admin/reports/update-status', { method: 'PUT', body: { id: r.id, status } });
+            AylamAdmin.toast('Report #' + r.id + ' → ' + status);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

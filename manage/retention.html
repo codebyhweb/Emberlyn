@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retention — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="retention()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Retention Analytics</h1>
+      <button @click="compute()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Recompute retention</button>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-white" x-text="(d.windows.d1 * 100).toFixed(1) + '%'"></div>
+            <div class="text-[10px] text-slate-500 uppercase mt-1">D1 retention</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-white" x-text="(d.windows.d7 * 100).toFixed(1) + '%'"></div>
+            <div class="text-[10px] text-slate-500 uppercase mt-1">D7 retention</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-white" x-text="(d.windows.d30 * 100).toFixed(1) + '%'"></div>
+            <div class="text-[10px] text-slate-500 uppercase mt-1">D30 retention</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-white" x-text="(d.windows.d90 * 100).toFixed(1) + '%'"></div>
+            <div class="text-[10px] text-slate-500 uppercase mt-1">D90 retention</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Retention curves (per cohort)</div>
+          <template x-for="c in d.curves.slice(0, 6)" :key="c.cohort_id">
+            <div class="mb-4">
+              <div class="text-xs text-slate-400 mb-1" x-text="c.cohort_name + ' (' + c.cohort_date + ')'"></div>
+              <div x-html="AylamAdmin.lineChart(Object.keys(c.curve), Object.values(c.curve).map(v => +(v * 100).toFixed(1)))"></div>
+            </div>
+          </template>
+          <template x-if="d.curves.length === 0"><div class="text-xs text-slate-500">No retention data yet — run "Recompute retention".</div></template>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Retention heatmap</div>
+          <div x-html="AylamAdmin.heatmap(d.curves)"></div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function retention() {
+      return {
+        d: null, error: null,
+        async init() {
+          await AylamAdmin.boot('retention');
+          await this.load();
+        },
+        async load() {
+          try {
+            this.d = await AylamAdmin.api('/admin/retention?limit=60');
+          } catch (e) { this.error = e.message; }
+        },
+        async compute() {
+          try {
+            await AylamAdmin.api('/admin/cohorts/compute', { method: 'POST', body: { months: 12 } });
+            AylamAdmin.toast('Retention recomputed.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

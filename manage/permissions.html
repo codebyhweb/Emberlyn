@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Permissions — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="perms()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <h1 class="text-xl font-bold text-white mb-2">Permissions</h1>
+    <p class="text-sm text-slate-400 mb-5">Assign granular permissions to each role. System roles are fixed.</p>
+
+    <template x-if="!canManage"><div class="text-sm text-slate-500">You have view-only access.</div></template>
+
+    <template x-if="roles.length === 0">
+      <div class="text-sm text-slate-500">Loading…</div>
+    </template>
+
+    <template x-for="role in roles" :key="role.id">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="font-semibold text-white" x-text="role.role_name"></span>
+            <span class="ml-2 text-xs text-slate-500" x-text="'(' + (rolePermissions[role.id] || []).length + ' permissions)'"></span>
+          </div>
+          <button
+            x-show="canManage && !role.is_system"
+            @click="save(role)"
+            class="text-xs bg-emerald-500 text-slate-950 font-semibold rounded-lg px-3 py-1.5">Save</button>
+        </div>
+
+        <template x-for="(group, gkey) in grouped" :key="gkey">
+          <div class="mb-2">
+            <div class="text-[11px] uppercase tracking-wide text-slate-500 mb-1" x-text="gkey"></div>
+            <div class="flex flex-wrap gap-1.5">
+              <template x-for="p in group" :key="p.id">
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-800 rounded-full px-3 py-1.5 cursor-pointer"
+                       :class="!canManage && 'opacity-70 cursor-default'">
+                  <input type="checkbox"
+                         :disabled="!canManage || role.is_system"
+                         :checked="(rolePermissions[role.id] || []).includes(p.id)"
+                         @change="toggle(role.id, p.id, $event.target.checked)" />
+                  <span x-text="p.permission_key"></span>
+                </label>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function perms() {
+      return {
+        roles: [], grouped: {}, rolePermissions: {}, canManage: false, dirty: {},
+        async init() {
+          this.canManage = AylamAdmin.can('permissions.manage');
+          await AylamAdmin.boot('permissions');
+          try {
+            const data = await AylamAdmin.api('/admin/permissions');
+            this.grouped = data.permissions || {};
+            this.roles = data.roles || [];
+            this.rolePermissions = data.role_permissions || {};
+            this.dirty = JSON.parse(JSON.stringify(this.rolePermissions));
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        toggle(roleId, permId, checked) {
+          const arr = this.dirty[roleId] || (this.dirty[roleId] = []);
+          const idx = arr.indexOf(permId);
+          if (checked && idx === -1) arr.push(permId);
+          if (!checked && idx !== -1) arr.splice(idx, 1);
+        },
+        async save(role) {
+          try {
+            await AylamAdmin.api('/admin/permissions/assign', {
+              method: 'POST',
+              body: { role_id: role.id, permission_ids: this.dirty[role.id] || [] },
+            });
+            this.rolePermissions[role.id] = [...(this.dirty[role.id] || [])];
+            AylamAdmin.toast('Permissions saved for ' + role.role_name + '.');
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

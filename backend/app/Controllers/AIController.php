@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aylam\Controllers;
+
+use Aylam\Core\Request;
+use Aylam\Core\Response;
+use Aylam\Models\AIInsight;
+use Aylam\Models\CoupleStat;
+use Aylam\Models\Pair;
+use Aylam\Models\User;
+use Aylam\Services\AIUsageService;
+use Aylam\Services\ContextService;
+use Aylam\Services\InsightEngineService;
+use Aylam\Services\ModelRouterService;
+
+/**
+ * Phase 7 — AI dashboard analytics.
+ * GET /ai/analytics
+ */
+final class AIController
+{
+    /**
+     * Combined AI intelligence dashboard: insights + recommendations +
+     * usage summary + couple level + routing catalog.
+     */
+    public function analytics(Request $request): void
+    {
+        [$pair, $partnerId] = $this->requirePair($request->user);
+        $pairId = (int) $pair['id'];
+        $userA = $request->user;
+        $userB = User::findById($partnerId) ?? [];
+
+        $insights = InsightEngineService::generate($pairId, $userA, $userB);
+        $recommendations = InsightEngineService::recommendations($pairId, $userA, $userB);
+        $usage = AIUsageService::summary($pairId);
+        $stats = CoupleStat::findOrCreate($pairId);
+
+        Response::success([
+            'insights' => $insights,
+            'recommendations' => $recommendations,
+            'usage' => $usage,
+            'couple' => [
+                'level' => (int) $stats['level'],
+                'xp' => (int) $stats['xp'],
+                'ai_interactions' => (int) ($stats['ai_interactions'] ?? 0),
+                'context_updated_at' => null,
+            ],
+            'routing' => ModelRouterService::catalog(),
+            'ai_enabled' => (bool) config('ai.enabled', false),
+        ]);
+    }
+
+    /**
+     * GET /ai/context — inspect the couple snapshot feeding prompts (debug aid).
+     */
+    public function context(Request $request): void
+    {
+        [$pair, $partnerId] = $this->requirePair($request->user);
+        $userA = $request->user;
+        $userB = User::findById($partnerId) ?? [];
+        $context = ContextService::gather((int) $pair['id'], $userA, $userB, true);
+        Response::success($context);
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: int}
+     */
+    private function requirePair(?array $user): array
+    {
+        if ($user === null) {
+            Response::error('Authentication required.', 'AUTH_REQUIRED', 401);
+        }
+        $pair = Pair::activeForUser((int) $user['id']);
+        if ($pair === null) {
+            Response::error('You must be paired to use the AI assistant.', 'NOT_PAIRED', 403);
+        }
+        $partnerId = (int) $pair['user_a_id'] === (int) $user['id']
+            ? (int) $pair['user_b_id']
+            : (int) $pair['user_a_id'];
+        return [$pair, $partnerId];
+    }
+}

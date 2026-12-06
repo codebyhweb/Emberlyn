@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="dash()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <h1 class="text-xl font-bold text-white mb-5">Dashboard</h1>
+
+    <template x-if="!canSecurity">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-slate-300 text-sm">
+        Welcome, <span class="font-semibold text-white" x-text="admin ? admin.first_name : ''"></span>.
+        Your role grants view-only or module-level access. Use the navigation to explore
+        the areas you can manage.
+      </div>
+    </template>
+
+    <template x-if="canSecurity">
+      <div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-xs text-slate-400">Active Admins</div>
+            <div class="text-2xl font-extrabold text-white mt-1" x-text="stats.active_admins ?? 0"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-xs text-slate-400">Active Sessions</div>
+            <div class="text-2xl font-extrabold text-white mt-1" x-text="stats.active_sessions ?? 0"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-xs text-slate-400">Failed Logins (24h)</div>
+            <div class="text-2xl font-extrabold text-amber-400 mt-1" x-text="stats.failed_logins_24h ?? 0"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-xs text-slate-400">Critical Alerts (24h)</div>
+            <div class="text-2xl font-extrabold text-red-400 mt-1" x-text="stats.security_alerts_24h ?? 0"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-white font-semibold">Recent admin activity</h2>
+            <a href="activity.html" class="text-xs text-emerald-400 hover:underline">View all →</a>
+          </div>
+          <template x-if="activity.length === 0">
+            <div class="text-sm text-slate-500">No activity recorded yet.</div>
+          </template>
+          <template x-for="a in activity.slice(0, 8)" :key="a.id">
+            <div class="flex items-center justify-between py-2 border-b border-slate-800 last:border-0">
+              <div>
+                <span class="text-sm text-slate-200" x-text="a.admin_name || a.admin_email || 'system'"></span>
+                <span class="text-sm text-slate-500" x-text="' · ' + a.action"></span>
+              </div>
+              <div class="text-xs text-slate-500" x-text="AylamAdmin.timeAgo(a.created_at)"></div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function dash() {
+      return {
+        admin: null, canSecurity: false, stats: {}, activity: [], loading: false,
+        async init() {
+          this.admin = await AylamAdmin.boot('dashboard');
+          this.canSecurity = AylamAdmin.can('security.view');
+          if (this.canSecurity) {
+            this.loading = true;
+            try {
+              this.stats = await AylamAdmin.api('/admin/security/dashboard');
+            } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+            try {
+              const act = await AylamAdmin.api('/admin/activity?limit=20');
+              this.activity = act.items || [];
+            } catch (e) { /* view-only role */ }
+            this.loading = false;
+          }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

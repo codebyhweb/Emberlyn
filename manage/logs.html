@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Explorer — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="logs()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Log Explorer</h1>
+      <div class="flex items-center gap-2">
+        <input x-model="q" @keyup.enter="search()" placeholder="Search messages…"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 w-64" />
+        <button @click="search()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Search</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 mb-4">
+      <select x-model="type" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All types</option>
+        <option value="app">App</option>
+        <option value="error">Error</option>
+        <option value="ai">AI</option>
+        <option value="security">Security</option>
+        <option value="payment">Payment</option>
+        <option value="admin">Admin</option>
+      </select>
+      <select x-model="level" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All levels</option>
+        <option value="debug">Debug</option>
+        <option value="info">Info</option>
+        <option value="warning">Warning</option>
+        <option value="error">Error</option>
+        <option value="critical">Critical</option>
+      </select>
+      <input x-model="correlationId" placeholder="Correlation ID (trace)"
+             class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 w-56" />
+      <button @click="trace()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Trace</button>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="max-h-[70vh] overflow-y-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase sticky top-0">
+            <tr>
+              <th class="text-left px-4 py-3">Time</th>
+              <th class="text-left px-4 py-3">Type</th>
+              <th class="text-left px-4 py-3">Level</th>
+              <th class="text-left px-4 py-3">Message</th>
+              <th class="text-left px-4 py-3">Correlation</th>
+            </tr>
+          </thead>
+          <tbody class="text-slate-300">
+            <template x-for="l in items" :key="l.id">
+              <tr class="border-t border-slate-800">
+                <td class="px-4 py-3 text-xs whitespace-nowrap" x-text="AylamAdmin.timeAgo(l.created_at)"></td>
+                <td class="px-4 py-3 text-xs" x-text="l.log_type"></td>
+                <td class="px-4 py-3">
+                  <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                        :class="l.level === 'critical' || l.level === 'error' ? 'bg-red-500/15 text-red-400' : l.level === 'warning' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-700/60 text-slate-400'"
+                        x-text="l.level"></span>
+                </td>
+                <td class="px-4 py-3 text-xs font-mono" x-text="l.message"></td>
+                <td class="px-4 py-3 text-xs font-mono text-sky-400" x-text="l.correlation_id || '—'"></td>
+              </tr>
+            </template>
+            <template x-if="items.length === 0">
+              <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No logs found.</td></tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-xs text-slate-400">
+      <span x-text="'Total: ' + total"></span>
+      <div class="flex gap-2">
+        <button @click="page = Math.max(1, page - 1); load()" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+        <button @click="page++; load()" :disabled="page * limit >= total"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function logs() {
+      return {
+        items: [], total: 0, q: '', type: '', level: '', correlationId: '', page: 1, limit: 100, error: null,
+        async init() {
+          await AylamAdmin.boot('logs');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.type) params.set('type', this.type);
+            if (this.level) params.set('level', this.level);
+            const data = await AylamAdmin.api('/admin/logs?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async search() {
+          this.page = 1;
+          try {
+            const params = new URLSearchParams({ q: this.q, limit: this.limit });
+            if (this.type) params.set('type', this.type);
+            if (this.level) params.set('level', this.level);
+            const data = await AylamAdmin.api('/admin/logs/search?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async trace() {
+          if (!this.correlationId.trim()) return;
+          try {
+            const data = await AylamAdmin.api('/admin/logs/trace?correlation_id=' + this.correlationId);
+            this.items = data.logs || [];
+            this.total = this.items.length;
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscriptions — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="subscriptions()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Subscriptions</h1>
+      <div class="flex items-center gap-2">
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All statuses</option>
+          <option value="trialing">Trialing</option>
+          <option value="active">Active</option>
+          <option value="past_due">Past due</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="expired">Expired</option>
+          <option value="suspended">Suspended</option>
+        </select>
+        <button @click="createOpen = !createOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">+ New</button>
+      </div>
+    </div>
+
+    <div x-show="createOpen" class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-5">
+      <div class="grid md:grid-cols-4 gap-3">
+        <input x-model="form.couple_id" type="number" placeholder="Couple ID"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <select x-model="form.plan_code" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="premium">Premium</option>
+          <option value="premium_plus">Premium Plus</option>
+        </select>
+        <select x-model="form.period" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+        <button @click="create()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Create</button>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Couple</th>
+            <th class="text-left px-4 py-3">Plan</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Cycle</th>
+            <th class="text-left px-4 py-3">Auto-renew</th>
+            <th class="text-left px-4 py-3">Expires</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="s in items" :key="s.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="s.id"></td>
+              <td class="px-4 py-3 text-xs" x-text="(s.name_a || '') + ' ♥ ' + (s.name_b || '') + ' (#' + s.couple_id + ')'"></td>
+              <td class="px-4 py-3" x-text="s.plan_name"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="s.status === 'active' ? 'bg-emerald-500/15 text-emerald-400' : s.status === 'past_due' ? 'bg-red-500/15 text-red-400' : s.status === 'trialing' ? 'bg-sky-500/15 text-sky-400' : 'bg-slate-700/60 text-slate-300'"
+                      x-text="s.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="s.billing_cycle"></td>
+              <td class="px-4 py-3 text-xs" x-text="s.auto_renew ? '✓' : '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="s.expires_at"></td>
+              <td class="px-4 py-3 text-right">
+                <button @click="editOpen = editOpen === s.id ? null : s.id" class="text-xs text-sky-400 hover:underline">Edit</button>
+              </td>
+            </tr>
+            <tr x-show="editOpen === s.id" class="border-t border-slate-800 bg-slate-800/30">
+              <td colspan="8" class="px-4 py-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <select x-model="editStatus" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-2 py-1.5">
+                    <option value="trialing">Trialing</option>
+                    <option value="active">Active</option>
+                    <option value="past_due">Past due</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="expired">Expired</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                  <select x-model="editPlan" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-2 py-1.5">
+                    <option value="">Keep plan</option>
+                    <option value="premium">Premium</option>
+                    <option value="premium_plus">Premium Plus</option>
+                  </select>
+                  <select x-model="editCycle" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-2 py-1.5">
+                    <option value="">Keep cycle</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                  <button @click="update(s)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded">Save</button>
+                </div>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No subscriptions found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-xs text-slate-400">
+      <span x-text="'Total: ' + total"></span>
+      <div class="flex gap-2">
+        <button @click="page = Math.max(1, page - 1); load()" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+        <button @click="page++; load()" :disabled="page * limit >= total"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function subscriptions() {
+      return {
+        items: [], total: 0, status: '', page: 1, limit: 50, error: null,
+        createOpen: false, form: { couple_id: '', plan_code: 'premium', period: 'monthly' },
+        editOpen: null, editStatus: 'active', editPlan: '', editCycle: '',
+        async init() {
+          await AylamAdmin.boot('subscriptions');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.status) params.set('status', this.status);
+            const data = await AylamAdmin.api('/admin/subscriptions?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async create() {
+          try {
+            await AylamAdmin.api('/admin/subscriptions/create', { method: 'POST', body: this.form });
+            this.createOpen = false;
+            AylamAdmin.toast('Subscription created.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async update(s) {
+          try {
+            await AylamAdmin.api('/admin/subscriptions/update', {
+              method: 'PUT',
+              body: { id: s.id, status: this.editStatus, plan_code: this.editPlan || undefined, cycle: this.editCycle || undefined },
+            });
+            this.editOpen = null;
+            AylamAdmin.toast('Subscription updated.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

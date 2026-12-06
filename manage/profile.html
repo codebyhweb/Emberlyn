@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="profile()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <h1 class="text-xl font-bold text-white mb-5">Profile Settings</h1>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <!-- Identity -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h2 class="text-white font-semibold mb-4">Account</h2>
+        <template x-if="admin">
+          <div class="text-sm space-y-2 text-slate-300">
+            <div><span class="text-slate-500">Name:</span> <span class="text-white" x-text="admin.first_name + ' ' + admin.last_name"></span></div>
+            <div><span class="text-slate-500">Email:</span> <span x-text="admin.email"></span></div>
+            <div><span class="text-slate-500">Roles:</span> <span class="text-emerald-400" x-text="admin.roles.join(', ')"></span></div>
+            <div><span class="text-slate-500">MFA:</span> <span x-text="admin.mfa_enabled ? 'enabled' : 'not enabled (ready)'"></span></div>
+            <div><span class="text-slate-500">Last login:</span> <span x-text="admin.last_login_at || '—'"></span></div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Change password -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h2 class="text-white font-semibold mb-4">Change password</h2>
+        <label class="block text-xs text-slate-400 mb-1">Current password</label>
+        <input type="password" x-model="current" class="w-full mb-3 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="block text-xs text-slate-400 mb-1">New password</label>
+        <input type="password" x-model="password" class="w-full mb-3 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="block text-xs text-slate-400 mb-1">Confirm</label>
+        <input type="password" x-model="confirm" class="w-full mb-4 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button @click="change()" class="text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2">
+          Update password
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-6 bg-slate-900 border border-slate-800 rounded-xl p-6 text-xs text-slate-500 space-y-1">
+      <p>🔐 <b class="text-slate-300">MFA-ready:</b> the schema and services support TOTP/authenticator + email OTP.
+         Enabling MFA will be released in a later admin phase.</p>
+      <p>🛡️ Sessions expire after 30 minutes of inactivity. Terminate sessions from the Sessions page.</p>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function profile() {
+      return {
+        admin: null, current: '', password: '', confirm: '',
+        async init() { this.admin = await AylamAdmin.boot('profile'); },
+        async change() {
+          if (this.password !== this.confirm) { AylamAdmin.toast('Passwords do not match.', 'error'); return; }
+          try {
+            await AylamAdmin.api('/admin/auth/change-password', {
+              method: 'POST',
+              body: { current_password: this.current, password: this.password, password_confirmation: this.confirm },
+            });
+            AylamAdmin.toast('Password changed.');
+            this.current = this.password = this.confirm = '';
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

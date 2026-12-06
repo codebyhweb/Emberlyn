@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Health — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="health()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">System Health</h1>
+      <button @click="load()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Refresh</button>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center">
+            <div class="text-xs text-slate-500 uppercase">Overall health</div>
+            <div class="text-5xl font-extrabold mt-2"
+                 :class="d.overall >= 90 ? 'text-emerald-400' : d.overall >= 70 ? 'text-amber-400' : 'text-red-400'"
+                 x-text="d.overall"></div>
+            <div class="text-sm mt-1"
+                 :class="d.overall >= 90 ? 'text-emerald-400' : d.overall >= 70 ? 'text-amber-400' : 'text-red-400'"
+                 x-text="d.level"></div>
+            <div class="text-xs text-slate-500 mt-2" x-text="'Checked at ' + d.checked_at"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Subsystems</div>
+            <div class="space-y-2">
+              <template x-for="(score, key) in d.subsystems" :key="key">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400 capitalize" x-text="key.replace('_', ' ')"></span>
+                    <span class="text-slate-300" x-text="Math.round(score)"></span>
+                  </div>
+                  <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full" :style="'width:' + score + '%'"
+                         :class="score >= 70 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-red-500'"></div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <div x-show="d.degraded_subsystems.length" class="bg-red-900/20 border border-red-800 rounded-xl p-4 text-sm text-red-300">
+          <div class="font-semibold mb-1">Degraded subsystems</div>
+          <span x-text="d.degraded_subsystems.join(', ')"></span>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function health() {
+      return {
+        d: null, error: null,
+        async init() {
+          await AylamAdmin.boot('health');
+          await this.load();
+        },
+        async load() {
+          try {
+            this.d = await AylamAdmin.api('/admin/system/health');
+          } catch (e) { this.error = e.message; }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

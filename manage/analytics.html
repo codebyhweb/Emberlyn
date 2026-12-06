@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Analytics — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="analytics()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Executive Dashboard</h1>
+      <input type="date" x-model="date" @change="load()"
+             class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200" />
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <!-- Growth KPIs -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Total users</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.growth.total_users)"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Total couples</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.growth.total_couples)"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Active couples</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.growth.active_couples)"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">New registrations</div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1" x-text="AylamAdmin.fmt(d.growth.new_registrations)"></div>
+          </div>
+        </div>
+
+        <!-- Revenue + Engagement -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">MRR</div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1">$<span x-text="AylamAdmin.fmt(d.revenue.mrr)"></span></div>
+            <div class="text-xs text-slate-500 mt-1">ARR $<span x-text="AylamAdmin.fmt(d.revenue.arr)"></span> · growth <span x-text="(d.revenue.revenue_growth * 100).toFixed(1)"></span>%</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Stickiness (DAU/MAU)</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="(d.engagement.stickiness * 100).toFixed(1) + '%'"></div>
+            <div class="text-xs text-slate-500 mt-1" x-text="'DAU ' + AylamAdmin.fmt(d.engagement.dau) + ' · WAU ' + AylamAdmin.fmt(d.engagement.wau) + ' · MAU ' + AylamAdmin.fmt(d.engagement.mau)"></div>
+          </div>
+        </div>
+
+        <!-- Retention -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Retention</div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-slate-800/50 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-white" x-text="(d.retention.d1 * 100).toFixed(1) + '%'"></div>
+              <div class="text-[10px] text-slate-500 uppercase">D1</div>
+            </div>
+            <div class="bg-slate-800/50 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-white" x-text="(d.retention.d7 * 100).toFixed(1) + '%'"></div>
+              <div class="text-[10px] text-slate-500 uppercase">D7</div>
+            </div>
+            <div class="bg-slate-800/50 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-white" x-text="(d.retention.d30 * 100).toFixed(1) + '%'"></div>
+              <div class="text-[10px] text-slate-500 uppercase">D30</div>
+            </div>
+            <div class="bg-slate-800/50 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-white" x-text="(d.retention.d90 * 100).toFixed(1) + '%'"></div>
+              <div class="text-[10px] text-slate-500 uppercase">D90</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature usage + funnel -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Feature usage (30d)</div>
+            <div x-html="AylamAdmin.barChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Activation funnel</div>
+            <div x-html="AylamAdmin.funnelChart(d.funnel)"></div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function analytics() {
+      return {
+        d: null, error: null, date: new Date().toISOString().slice(0, 10),
+        async init() {
+          await AylamAdmin.boot('analytics');
+          await this.load();
+        },
+        async load() {
+          try {
+            this.d = await AylamAdmin.api('/admin/analytics/overview?date=' + this.date);
+          } catch (e) { this.error = e.message; }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

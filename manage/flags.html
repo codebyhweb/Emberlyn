@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feature Flags — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="flags()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Feature Flags</h1>
+      <div class="flex gap-2">
+        <button @click="seed()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg">Seed defaults</button>
+        <button @click="createOpen = !createOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">+ Flag</button>
+      </div>
+    </div>
+
+    <div x-show="createOpen" class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-5">
+      <div class="grid md:grid-cols-5 gap-3">
+        <input x-model="form.flag_key" placeholder="flag key (e.g. ai.chat)"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <select x-model="form.value" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select>
+        <select x-model="form.scope" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="global">Global</option>
+          <option value="percentage">Percentage</option>
+          <option value="user">User</option>
+          <option value="couple">Couple</option>
+        </select>
+        <input x-model="form.percentage" type="number" placeholder="% (rollout)"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <button @click="create()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Create</button>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">Flag key</th>
+            <th class="text-left px-4 py-3">Value</th>
+            <th class="text-left px-4 py-3">Scope</th>
+            <th class="text-left px-4 py-3">Rollout %</th>
+            <th class="text-left px-4 py-3">Description</th>
+            <th class="text-left px-4 py-3">Updated by</th>
+            <th class="text-left px-4 py-3">Updated</th>
+            <th class="text-left px-4 py-3">Toggle</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="f in flags" :key="f.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 font-mono text-xs text-white" x-text="f.flag_key"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="f.flag_value === 'on' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-700/60 text-slate-400'"
+                      x-text="f.flag_value"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="f.scope"></td>
+              <td class="px-4 py-3 text-xs" x-text="f.percentage + '%'"></td>
+              <td class="px-4 py-3 text-xs max-w-xs truncate" x-text="f.description || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="f.updated_by_email || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(f.updated_at)"></td>
+              <td class="px-4 py-3">
+                <button @click="toggle(f)" class="text-xs text-emerald-400 hover:underline"
+                        x-text="f.flag_value === 'on' ? 'Disable' : 'Enable'"></button>
+              </td>
+            </tr>
+          </template>
+          <template x-if="flags.length === 0">
+            <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No flags yet — seed defaults.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function flags() {
+      return {
+        flags: [], error: null, createOpen: false,
+        form: { flag_key: '', value: 'on', scope: 'global', percentage: 100 },
+        async init() {
+          await AylamAdmin.boot('flags');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/flags');
+            this.flags = data.flags || [];
+          } catch (e) { this.error = e.message; }
+        },
+        async create() {
+          try {
+            await AylamAdmin.api('/admin/flags/update', { method: 'POST', body: this.form });
+            this.createOpen = false;
+            AylamAdmin.toast('Flag created.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async toggle(f) {
+          try {
+            await AylamAdmin.api('/admin/flags/update', { method: 'POST', body: { flag_key: f.flag_key, value: f.flag_value === 'on' ? 'off' : 'on', scope: f.scope, percentage: f.percentage } });
+            AylamAdmin.toast('Flag updated.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async seed() {
+          try {
+            await AylamAdmin.api('/admin/flags/seed', { method: 'POST' });
+            AylamAdmin.toast('Defaults seeded.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

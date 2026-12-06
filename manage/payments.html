@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="payments()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Payments</h1>
+      <div class="flex items-center gap-2">
+        <input x-model="ref" placeholder="Reference to verify…"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 w-64" />
+        <button @click="verify()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Verify</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 mb-4">
+      <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="completed">Completed</option>
+        <option value="failed">Failed</option>
+        <option value="refunded">Refunded</option>
+      </select>
+      <select x-model="provider" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All providers</option>
+        <option value="mock">Mock</option>
+        <option value="paystack">Paystack</option>
+        <option value="flutterwave">Flutterwave</option>
+        <option value="stripe">Stripe</option>
+      </select>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Reference</th>
+            <th class="text-left px-4 py-3">Amount</th>
+            <th class="text-left px-4 py-3">Provider</th>
+            <th class="text-left px-4 py-3">Subscription</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Created</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="p in items" :key="p.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="p.id"></td>
+              <td class="px-4 py-3 text-xs font-mono" x-text="p.transaction_reference"></td>
+              <td class="px-4 py-3" x-text="p.currency + ' ' + p.amount.toFixed(2)"></td>
+              <td class="px-4 py-3 text-xs" x-text="p.provider"></td>
+              <td class="px-4 py-3 text-xs" x-text="'#' + p.subscription_id"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="p.status === 'completed' ? 'bg-emerald-500/15 text-emerald-400' : p.status === 'failed' ? 'bg-red-500/15 text-red-400' : p.status === 'refunded' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-700/60 text-slate-300'"
+                      x-text="p.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(p.created_at)"></td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <template x-if="p.status === 'completed'">
+                  <a :href="'refunds.html?payment_id=' + p.id" class="text-xs text-amber-400 hover:underline">Refund</a>
+                </template>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No payments found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-xs text-slate-400">
+      <span x-text="'Total: ' + total"></span>
+      <div class="flex gap-2">
+        <button @click="page = Math.max(1, page - 1); load()" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+        <button @click="page++; load()" :disabled="page * limit >= total"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function payments() {
+      return {
+        items: [], total: 0, status: '', provider: '', ref: '', page: 1, limit: 50, error: null,
+        async init() {
+          await AylamAdmin.boot('payments');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.status) params.set('status', this.status);
+            if (this.provider) params.set('provider', this.provider);
+            const data = await AylamAdmin.api('/admin/payments?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async verify() {
+          if (!this.ref.trim()) return;
+          try {
+            const data = await AylamAdmin.api('/admin/payments/verify', { method: 'POST', body: { reference: this.ref } });
+            AylamAdmin.toast('Payment verified.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

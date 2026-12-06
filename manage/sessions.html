@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sessions — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="sessions()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Sessions</h1>
+      <label class="inline-flex items-center gap-2 text-xs text-slate-400">
+        <input type="checkbox" x-model="showAll" @change="load()" class="accent-emerald-500" />
+        Show all sessions
+      </label>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">Admin</th>
+            <th class="text-left px-4 py-3">Device</th>
+            <th class="text-left px-4 py-3">IP</th>
+            <th class="text-left px-4 py-3">Last activity</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="s in list" :key="s.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3" x-text="s.email || 'you'"></td>
+              <td class="px-4 py-3" x-text="s.device || (s.user_agent ? 'browser' : '—')"></td>
+              <td class="px-4 py-3 font-mono text-xs" x-text="s.ip_address || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(s.last_activity)"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="s.revoked ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'"
+                      x-text="s.revoked ? 'revoked' : 'active'"></span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <template x-if="!s.revoked">
+                  <button @click="revoke(s)" class="text-xs text-red-400 hover:underline">Terminate</button>
+                </template>
+              </td>
+            </tr>
+          </template>
+          <template x-if="list.length === 0">
+            <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No sessions.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function sessions() {
+      return {
+        list: [], showAll: false, error: null,
+        async init() {
+          await AylamAdmin.boot('sessions');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/sessions' + (this.showAll ? '?all=1' : ''));
+            this.list = data.sessions || [];
+          } catch (e) {
+            this.error = e.message;
+            if (e.status === 403) this.showAll = false;
+          }
+        },
+        async revoke(s) {
+          if (!confirm('Terminate this session?')) return;
+          try {
+            await AylamAdmin.api('/admin/sessions/' + s.id, { method: 'DELETE' });
+            AylamAdmin.toast('Session terminated.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

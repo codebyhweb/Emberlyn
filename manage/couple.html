@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Couple — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="coupleDetail()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!c"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="c">
+      <div>
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="text-2xl font-bold text-white">
+              <span x-text="c.partners.a ? c.partners.a.name : '—'"></span>
+              <span class="text-emerald-500">♥</span>
+              <span x-text="c.partners.b ? c.partners.b.name : '—'"></span>
+            </div>
+            <div class="text-sm text-slate-400 mt-1" x-text="'Pair #' + c.couple.id + ' · ' + c.couple.duration_days + ' days together'"></div>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                    :class="c.couple.status === 'accepted' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'"
+                    x-text="c.couple.status"></span>
+              <template x-if="c.couple.admin_suspended">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-red-500/15 text-red-400">suspended</span>
+              </template>
+              <template x-if="c.couple.admin_suspended && c.couple.admin_suspended_reason">
+                <span class="text-xs text-slate-400" x-text="'· ' + c.couple.admin_suspended_reason"></span>
+              </template>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <template x-if="AylamAdmin.can('couples.edit')">
+              <template x-if="!c.couple.admin_suspended">
+                <button @click="suspend()" class="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Suspend couple</button>
+              </template>
+              <template x-if="c.couple.admin_suspended">
+                <button @click="restore()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Restore couple</button>
+              </template>
+              <button @click="unpair()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg">End / unpair</button>
+            </template>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Engagement score</div>
+            <div class="text-lg font-semibold text-emerald-400 mt-1" x-text="c.engagement.score"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Streaks</div>
+            <div class="text-lg font-semibold text-white mt-1" x-text="c.engagement.streaks"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Subscription</div>
+            <div class="text-sm font-semibold text-white mt-1"
+                 x-text="c.subscription ? (c.subscription.plan_name + ' (' + c.subscription.status + ')') : 'None'"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Paired</div>
+            <div class="text-sm font-semibold text-white mt-1" x-text="AylamAdmin.timeAgo(c.couple.paired_at)"></div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Metrics</div>
+            <div class="space-y-2 text-sm text-slate-400">
+              <div class="flex justify-between"><span>Messages</span><span class="text-white" x-text="c.metrics.messages ?? 0"></span></div>
+              <div class="flex justify-between"><span>Memories</span><span class="text-white" x-text="c.metrics.memories ?? 0"></span></div>
+              <div class="flex justify-between"><span>Moods</span><span class="text-white" x-text="c.metrics.moods ?? 0"></span></div>
+              <div class="flex justify-between"><span>Tasks completed</span><span class="text-white" x-text="c.metrics.tasks_completed ?? 0"></span></div>
+              <div class="flex justify-between"><span>Expenses</span><span class="text-white" x-text="c.metrics.expenses ?? 0"></span></div>
+              <div class="flex justify-between"><span>Vault items</span><span class="text-white" x-text="c.metrics.vault_items ?? 0"></span></div>
+              <div class="flex justify-between"><span>AI messages</span><span class="text-white" x-text="c.metrics.ai_messages ?? 0"></span></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Partners</div>
+            <div class="space-y-3">
+              <template x-for="p in [c.partners.a, c.partners.b]" :key="p && p.id">
+                <div x-show="p" class="bg-slate-800/50 rounded-lg p-3">
+                  <div class="text-sm font-medium text-white" x-text="p.name"></div>
+                  <div class="text-xs text-slate-500" x-text="p.email"></div>
+                  <div class="text-[10px] uppercase rounded-full px-2 py-0.5 mt-1 inline-block"
+                        :class="p.status === 'banned' ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'"
+                        x-text="p.status"></div>
+                  <a :href="'user.html?id=' + p.id" class="ml-2 text-xs text-emerald-400 hover:underline">View user</a>
+                </div>
+              </template>
+            </div>
+
+            <div class="flex items-center justify-between mt-4 mb-2">
+              <div class="text-sm font-semibold text-slate-300">Notes</div>
+              <button @click="noteOpen = true" class="text-xs text-emerald-400 hover:underline">+ Add</button>
+            </div>
+            <div class="space-y-3">
+              <template x-for="n in notes" :key="n.id">
+                <div class="bg-slate-800/50 rounded-lg p-3 text-sm">
+                  <div class="text-slate-300" x-text="n.note"></div>
+                  <div class="text-xs text-slate-500 mt-1" x-text="AylamAdmin.timeAgo(n.created_at) + ' · ' + n.visibility"></div>
+                </div>
+              </template>
+              <template x-if="notes.length === 0"><div class="text-xs text-slate-500">No notes yet.</div></template>
+            </div>
+            <div x-show="noteOpen" class="mt-4">
+              <textarea x-model="noteText" rows="3" placeholder="Internal note…"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 placeholder-slate-500"></textarea>
+              <button @click="addNote()" class="mt-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Save note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function coupleDetail() {
+      return {
+        c: null, notes: [], error: null, noteOpen: false, noteText: '',
+        id: parseInt(new URLSearchParams(location.search).get('id') || '0', 10),
+        async init() {
+          await AylamAdmin.boot('couples');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/couples/' + this.id);
+            this.c = data;
+            this.notes = data.notes || [];
+          } catch (e) { this.error = e.message; }
+        },
+        async suspend() {
+          const reason = prompt('Reason for suspension (optional):', '') || '';
+          try {
+            await AylamAdmin.api('/admin/couples/suspend', { method: 'PUT', body: { pair_id: this.id, reason } });
+            AylamAdmin.toast('Couple suspended.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async restore() {
+          try {
+            await AylamAdmin.api('/admin/couples/restore', { method: 'PUT', body: { pair_id: this.id } });
+            AylamAdmin.toast('Couple restored.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async unpair() {
+          if (!confirm('End this couple pairing?')) return;
+          try {
+            await AylamAdmin.api('/admin/couples/unpair', { method: 'PUT', body: { pair_id: this.id } });
+            AylamAdmin.toast('Couple unpaired.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async addNote() {
+          if (!this.noteText.trim()) return;
+          try {
+            await AylamAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'couple', target_id: this.id, note: this.noteText, visibility: 'internal' } });
+            this.noteText = ''; this.noteOpen = false;
+            AylamAdmin.toast('Note added.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

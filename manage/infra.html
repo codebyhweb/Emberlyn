@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infrastructure — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="infra()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Infrastructure</h1>
+      <button @click="load()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Refresh</button>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <template x-for="(value, name) in d.current" :key="name">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <div class="text-xs text-slate-500 uppercase" x-text="name.replace('_', ' ')"></div>
+                <span class="w-2 h-2 rounded-full" :class="d.status[name] === 'ok' ? 'bg-emerald-500' : 'bg-red-500'"></span>
+              </div>
+              <div class="text-2xl font-bold text-white mt-1" x-text="(value * 100).toFixed(1) + '%'"></div>
+            </div>
+          </template>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Runtime</div>
+          <div class="grid md:grid-cols-3 gap-3 text-sm">
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">PHP</div><div class="text-slate-200" x-text="d.php_version"></div></div>
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">SAPI</div><div class="text-slate-200" x-text="d.php_sapi"></div></div>
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">OS</div><div class="text-slate-200" x-text="d.os_family"></div></div>
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">Memory limit</div><div class="text-slate-200" x-text="d.memory_limit"></div></div>
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">Max exec</div><div class="text-slate-200" x-text="d.max_execution_time + 's'"></div></div>
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">MySQL</div><div class="text-slate-200" x-text="d.database.version"></div></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Database</div>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">Connections</div><div class="text-slate-200" x-text="d.database.connections"></div></div>
+            <div class="bg-slate-800/50 rounded-lg p-3"><div class="text-xs text-slate-500">Slow queries</div><div class="text-slate-200" x-text="d.database.slow_queries"></div></div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function infra() {
+      return {
+        d: null, error: null,
+        async init() {
+          await AylamAdmin.boot('infra');
+          await this.load();
+        },
+        async load() {
+          try {
+            this.d = await AylamAdmin.api('/admin/system/infrastructure');
+          } catch (e) { this.error = e.message; }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

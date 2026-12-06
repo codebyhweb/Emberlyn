@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incidents — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="incidents()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Incident Management</h1>
+      <div class="flex gap-2">
+        <span class="text-xs text-slate-400 self-center">Open <span class="text-amber-400 font-semibold" x-text="dash.open"></span></span>
+        <button @click="createOpen = !createOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">+ Incident</button>
+      </div>
+    </div>
+
+    <div x-show="createOpen" class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-5">
+      <div class="grid md:grid-cols-4 gap-3">
+        <select x-model="form.severity" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="SEV1">SEV1 — Critical</option>
+          <option value="SEV2">SEV2 — Major</option>
+          <option value="SEV3">SEV3 — Minor</option>
+          <option value="SEV4">SEV4 — Info</option>
+        </select>
+        <input x-model="form.title" placeholder="Title"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <input x-model="form.description" placeholder="Description"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <button @click="create()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Create</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 mb-4">
+      <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All statuses</option>
+        <option value="detected">Detected</option>
+        <option value="acknowledged">Acknowledged</option>
+        <option value="investigating">Investigating</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+      <select x-model="severity" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+        <option value="">All severities</option>
+        <option value="SEV1">SEV1</option>
+        <option value="SEV2">SEV2</option>
+        <option value="SEV3">SEV3</option>
+        <option value="SEV4">SEV4</option>
+      </select>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Severity</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Title</th>
+            <th class="text-left px-4 py-3">Assigned</th>
+            <th class="text-left px-4 py-3">Started</th>
+            <th class="text-left px-4 py-3">Advance</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="i in items" :key="i.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="i.id"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] font-bold rounded-full px-2 py-0.5"
+                      :class="i.severity === 'SEV1' ? 'bg-red-500/20 text-red-400' : i.severity === 'SEV2' ? 'bg-orange-500/20 text-orange-400' : i.severity === 'SEV3' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700/60 text-slate-400'"
+                      x-text="i.severity"></span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-slate-700/60 text-slate-300" x-text="i.status"></span>
+              </td>
+              <td class="px-4 py-3 text-white" x-text="i.title"></td>
+              <td class="px-4 py-3 text-xs" x-text="i.assigned_email || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(i.started_at)"></td>
+              <td class="px-4 py-3">
+                <select @change="advance(i, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-1 py-1">
+                  <option value="" disabled selected>—</option>
+                  <option value="acknowledged">Acknowledge</option>
+                  <option value="investigating">Investigating</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No incidents found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function incidents() {
+      return {
+        items: [], dash: { open: 0 }, status: '', severity: '', error: null,
+        createOpen: false, form: { severity: 'SEV3', title: '', description: '' },
+        async init() {
+          await AylamAdmin.boot('incidents');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams();
+            if (this.status) params.set('status', this.status);
+            if (this.severity) params.set('severity', this.severity);
+            const data = await AylamAdmin.api('/admin/incidents?' + params.toString());
+            this.items = data.items || [];
+            this.dash = data.dashboard || { open: 0 };
+          } catch (e) { this.error = e.message; }
+        },
+        async create() {
+          try {
+            await AylamAdmin.api('/admin/incidents/create', { method: 'POST', body: this.form });
+            this.createOpen = false;
+            AylamAdmin.toast('Incident created.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async advance(i, status) {
+          try {
+            await AylamAdmin.api('/admin/incidents/update', { method: 'PUT', body: { id: i.id, status } });
+            AylamAdmin.toast('Incident → ' + status);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="support()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Support Tickets</h1>
+      <div class="flex items-center gap-2">
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All statuses</option>
+          <option value="open">Open</option>
+          <option value="in_progress">In progress</option>
+          <option value="waiting_user">Waiting user</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select x-model="category" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All categories</option>
+          <option value="account">Account</option>
+          <option value="billing">Billing</option>
+          <option value="ai">AI</option>
+          <option value="vault">Vault</option>
+          <option value="bug">Bug</option>
+          <option value="feature">Feature</option>
+          <option value="subscription">Subscription</option>
+        </select>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+      <!-- Ticket list -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden lg:col-span-1">
+        <div class="px-5 py-4 text-sm font-semibold text-slate-300 border-b border-slate-800">Tickets</div>
+        <div class="divide-y divide-slate-800 max-h-[70vh] overflow-y-auto">
+          <template x-for="t in items" :key="t.id">
+            <button @click="select(t.id)" class="w-full text-left px-4 py-3 hover:bg-slate-800/50"
+                    :class="selectedId === t.id ? 'bg-emerald-600/10' : ''">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-white" x-text="'#' + t.id + ' ' + t.subject"></span>
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="t.priority === 'urgent' ? 'bg-red-500/15 text-red-400' : t.priority === 'high' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-700/60 text-slate-300'"
+                      x-text="t.priority"></span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1" x-text="t.category + ' · ' + (t.user_email || 'user #' + t.user_id)"></div>
+              <div class="text-[10px] uppercase rounded-full px-2 py-0.5 mt-1 inline-block"
+                    :class="t.status === 'open' ? 'bg-amber-500/15 text-amber-400' : t.status === 'resolved' || t.status === 'closed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'"
+                    x-text="t.status"></div>
+            </button>
+          </template>
+          <template x-if="items.length === 0">
+            <div class="px-4 py-6 text-center text-slate-500 text-sm">No tickets found.</div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Thread -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl lg:col-span-2 overflow-hidden flex flex-col" x-show="ticket">
+        <template x-if="!ticket">
+          <div class="p-10 text-center text-slate-500 text-sm">Select a ticket to view the thread.</div>
+        </template>
+        <template x-if="ticket">
+          <div class="flex flex-col h-full">
+            <div class="px-5 py-4 border-b border-slate-800">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-white" x-text="'#' + ticket.id + ' ' + ticket.subject"></div>
+                  <div class="text-xs text-slate-500 mt-0.5" x-text="ticket.description || 'No description'"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select @change="updateStatus($event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-2 py-1.5">
+                    <option value="open" :selected="ticket.status === 'open'">Open</option>
+                    <option value="in_progress" :selected="ticket.status === 'in_progress'">In progress</option>
+                    <option value="waiting_user" :selected="ticket.status === 'waiting_user'">Waiting user</option>
+                    <option value="resolved" :selected="ticket.status === 'resolved'">Resolved</option>
+                    <option value="closed" :selected="ticket.status === 'closed'">Closed</option>
+                  </select>
+                  <select @change="updatePriority($event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-2 py-1.5">
+                    <option value="low" :selected="ticket.priority === 'low'">Low</option>
+                    <option value="medium" :selected="ticket.priority === 'medium'">Medium</option>
+                    <option value="high" :selected="ticket.priority === 'high'">High</option>
+                    <option value="urgent" :selected="ticket.priority === 'urgent'">Urgent</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="flex-1 p-5 space-y-4 overflow-y-auto max-h-[50vh]">
+              <template x-for="m in messages" :key="m.id">
+                <div class="flex" :class="m.sender_type === 'admin' ? 'justify-end' : 'justify-start'">
+                  <div class="max-w-[80%] rounded-lg px-4 py-2.5 text-sm"
+                       :class="m.sender_type === 'admin' ? 'bg-emerald-600/20 text-emerald-200' : 'bg-slate-800 text-slate-300'">
+                    <div class="text-xs text-slate-500 mb-1" x-text="(m.sender_type === 'admin' ? 'Support' : 'User') + ' · ' + (m.sender_email || '') + ' · ' + AylamAdmin.timeAgo(m.created_at)"></div>
+                    <div x-text="m.message"></div>
+                  </div>
+                </div>
+              </template>
+              <template x-if="messages.length === 0">
+                <div class="text-center text-slate-500 text-sm py-6">No messages yet.</div>
+              </template>
+            </div>
+            <div class="p-4 border-t border-slate-800">
+              <textarea x-model="reply" rows="2" placeholder="Write a reply…"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 placeholder-slate-500"></textarea>
+              <div class="flex justify-end mt-2">
+                <button @click="sendReply()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Send reply</button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function support() {
+      return {
+        items: [], total: 0, status: '', category: '', page: 1, limit: 50, error: null,
+        selectedId: null, ticket: null, messages: [], reply: '',
+        async init() {
+          await AylamAdmin.boot('support');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.status) params.set('status', this.status);
+            if (this.category) params.set('category', this.category);
+            const data = await AylamAdmin.api('/admin/tickets?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+            if (this.selectedId && !this.items.some((t) => t.id === this.selectedId)) {
+              this.ticket = null;
+            }
+          } catch (e) { this.error = e.message; }
+        },
+        async select(id) {
+          this.selectedId = id;
+          try {
+            const data = await AylamAdmin.api('/admin/tickets/' + id);
+            this.ticket = data.ticket;
+            this.messages = data.messages || [];
+            this.reply = '';
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async sendReply() {
+          if (!this.reply.trim()) return;
+          try {
+            await AylamAdmin.api('/admin/tickets/respond', { method: 'POST', body: { ticket_id: this.ticket.id, message: this.reply } });
+            this.reply = '';
+            AylamAdmin.toast('Reply sent.');
+            await this.select(this.ticket.id);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async updateStatus(status) {
+          try {
+            await AylamAdmin.api('/admin/tickets/update-status', { method: 'PUT', body: { ticket_id: this.ticket.id, status } });
+            this.ticket.status = status;
+            AylamAdmin.toast('Status → ' + status);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async updatePriority(priority) {
+          try {
+            await AylamAdmin.api('/admin/tickets/update-status', { method: 'PUT', body: { ticket_id: this.ticket.id, priority } });
+            this.ticket.priority = priority;
+            AylamAdmin.toast('Priority → ' + priority);
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

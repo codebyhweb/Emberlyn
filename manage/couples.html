@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Couples — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="couples()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Couples</h1>
+      <div class="flex items-center gap-2">
+        <input x-model="q" @keyup.enter="load()" placeholder="Search partner name / email…"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 w-64" />
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All statuses</option>
+          <option value="accepted">Accepted</option>
+          <option value="pending">Pending</option>
+          <option value="ended">Ended</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-400">
+          <input type="checkbox" x-model="suspended" @change="load()" class="accent-emerald-500" /> Suspended only
+        </label>
+        <button @click="load()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Search</button>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Partners</th>
+            <th class="text-left px-4 py-3">Emails</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Suspended</th>
+            <th class="text-left px-4 py-3">Paired</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="c in items" :key="c.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="c.id"></td>
+              <td class="px-4 py-3 font-medium text-white" x-text="c.name_a + ' ♥ ' + c.name_b"></td>
+              <td class="px-4 py-3 text-xs" x-text="c.email_a + ', ' + c.email_b"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="c.status === 'accepted' ? 'bg-emerald-500/15 text-emerald-400' : c.status === 'ended' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'"
+                      x-text="c.status"></span>
+              </td>
+              <td class="px-4 py-3" x-text="c.admin_suspended ? '⛔' : '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(c.paired_at)"></td>
+              <td class="px-4 py-3 text-right">
+                <a :href="'couple.html?id=' + c.id" class="text-xs text-emerald-400 hover:underline">Open</a>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No couples found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-xs text-slate-400">
+      <span x-text="'Total: ' + total"></span>
+      <div class="flex gap-2">
+        <button @click="page = Math.max(1, page - 1); load()" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+        <button @click="page++; load()" :disabled="page * limit >= total"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function couples() {
+      return {
+        items: [], total: 0, q: '', status: '', suspended: false, page: 1, limit: 50, error: null,
+        async init() {
+          await AylamAdmin.boot('couples');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.q) params.set('q', this.q);
+            if (this.status) params.set('status', this.status);
+            if (this.suspended) params.set('suspended', '1');
+            const data = await AylamAdmin.api('/admin/couples?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

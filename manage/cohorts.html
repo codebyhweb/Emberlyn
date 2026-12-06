@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cohorts — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="cohorts()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Cohort Analysis</h1>
+      <div class="flex items-center gap-2">
+        <select x-model="type" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All cohorts</option>
+          <option value="registration">Registration</option>
+          <option value="plan">Plan</option>
+          <option value="custom">Custom</option>
+        </select>
+        <button @click="load()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Refresh</button>
+      </div>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 text-sm font-semibold text-slate-300 border-b border-slate-800">Cohort table</div>
+          <table class="w-full text-sm">
+            <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+              <tr>
+                <th class="text-left px-4 py-3">Cohort</th>
+                <th class="text-left px-4 py-3">Type</th>
+                <th class="text-left px-4 py-3">Members</th>
+                <th class="text-left px-4 py-3">Activation</th>
+                <th class="text-left px-4 py-3">D1</th>
+                <th class="text-left px-4 py-3">D7</th>
+                <th class="text-left px-4 py-3">D30</th>
+                <th class="text-left px-4 py-3">D90</th>
+                <th class="text-left px-4 py-3">Revenue</th>
+              </tr>
+            </thead>
+            <tbody class="text-slate-300">
+              <template x-for="row in d.cohorts" :key="row.cohort.id">
+                <tr class="border-t border-slate-800">
+                  <td class="px-4 py-3 font-medium text-white" x-text="row.cohort.cohort_name"></td>
+                  <td class="px-4 py-3 text-xs" x-text="row.cohort.cohort_type"></td>
+                  <td class="px-4 py-3" x-text="AylamAdmin.fmt(row.members)"></td>
+                  <td class="px-4 py-3 text-xs" x-text="((row.engagement.activation_rate || 0) * 100).toFixed(1) + '%'"></td>
+                  <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[1])"></td>
+                  <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[7])"></td>
+                  <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[30])"></td>
+                  <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[90])"></td>
+                  <td class="px-4 py-3 text-xs text-emerald-400" x-text="'$' + AylamAdmin.fmt(row.monetization.revenue)"></td>
+                </tr>
+              </template>
+              <template x-if="d.cohorts.length === 0">
+                <tr><td colspan="9" class="px-4 py-6 text-center text-slate-500">No cohorts yet — run retention compute to seed monthly cohorts.</td></tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Cohort retention heatmap</div>
+          <div x-html="AylamAdmin.heatmap(d.cohorts.map(r => ({ cohort_name: r.cohort.cohort_name, curve: r.retention_curve })))"></div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function fmtRate(v) {
+      return v == null ? '—' : (v * 100).toFixed(1) + '%';
+    }
+    function cohorts() {
+      return {
+        d: null, error: null, type: '',
+        async init() {
+          await AylamAdmin.boot('cohorts');
+          await this.load();
+        },
+        async load() {
+          try {
+            const q = this.type ? '?type=' + this.type : '';
+            this.d = await AylamAdmin.api('/admin/cohorts' + q);
+          } catch (e) { this.error = e.message; }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

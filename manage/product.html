@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Analytics — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="product()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Product Analytics</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <input type="date" x-model="from" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-200" />
+        <span class="text-slate-500">→</span>
+        <input type="date" x-model="to" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-200" />
+      </div>
+    </div>
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+    <template x-if="!d"><div class="text-slate-500 text-sm py-10 text-center">Loading…</div></template>
+
+    <template x-if="d">
+      <div class="space-y-6">
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Sessions</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(Object.values(d.engagement.sessions).reduce((a, b) => a + b, 0))"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Active users</div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.engagement.active_users)"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase">Avg session</div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1" x-text="d.engagement.avg_session_duration + 's'"></div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Feature usage</div>
+            <div x-html="AylamAdmin.barChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-sm font-semibold text-slate-300 mb-3">Sessions per day</div>
+            <div x-html="AylamAdmin.lineChart(Object.keys(d.engagement.sessions), Object.values(d.engagement.sessions))"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Activation funnel — Registration → Pairing → First message → First memory → Premium</div>
+          <div x-html="AylamAdmin.funnelChart(d.funnel)"></div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-sm font-semibold text-slate-300 mb-3">Feature adoption (module share)</div>
+          <div class="flex items-center gap-6">
+            <div class="w-40" x-html="AylamAdmin.pieChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
+            <div class="space-y-1 text-xs text-slate-400">
+              <template x-for="(v, k) in d.feature_usage" :key="k">
+                <div class="flex justify-between gap-6"><span x-text="k"></span><span class="text-white" x-text="AylamAdmin.fmt(v)"></span></div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function product() {
+      return {
+        d: null, error: null,
+        from: new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10),
+        to: new Date().toISOString().slice(0, 10),
+        async init() {
+          await AylamAdmin.boot('product');
+          await this.load();
+        },
+        async load() {
+          try {
+            this.d = await AylamAdmin.api('/admin/analytics/product?from=' + this.from + '&to=' + this.to);
+          } catch (e) { this.error = e.message; }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refunds — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="refunds()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Refund Center</h1>
+      <div class="flex items-center gap-2">
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="processed">Processed</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <button @click="createOpen = !createOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">+ Refund</button>
+      </div>
+    </div>
+
+    <div x-show="createOpen" class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-5">
+      <div class="grid md:grid-cols-5 gap-3">
+        <input x-model="form.payment_id" type="number" placeholder="Payment ID"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <input x-model="form.amount" type="number" step="0.01" placeholder="Amount"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <input x-model="form.reason" placeholder="Reason"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500" />
+        <select x-model="form.reason_code" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="customer_request">Customer request</option>
+          <option value="duplicate_charge">Duplicate charge</option>
+          <option value="fraud">Fraud</option>
+          <option value="quality_issue">Quality issue</option>
+          <option value="other">Other</option>
+        </select>
+        <button @click="create()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Create</button>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Payment</th>
+            <th class="text-left px-4 py-3">Amount</th>
+            <th class="text-left px-4 py-3">Reason</th>
+            <th class="text-left px-4 py-3">Code</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Requested by</th>
+            <th class="text-left px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="r in items" :key="r.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="r.id"></td>
+              <td class="px-4 py-3 text-xs font-mono" x-text="r.transaction_reference"></td>
+              <td class="px-4 py-3" x-text="r.currency + ' ' + r.amount.toFixed(2)"></td>
+              <td class="px-4 py-3 text-xs max-w-xs truncate" x-text="r.reason"></td>
+              <td class="px-4 py-3 text-xs" x-text="r.reason_code"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="r.status === 'processed' ? 'bg-emerald-500/15 text-emerald-400' : r.status === 'approved' ? 'bg-sky-500/15 text-sky-400' : r.status === 'rejected' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'"
+                      x-text="r.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="r.requested_by_email || '—'"></td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <template x-if="r.status === 'pending'">
+                  <span>
+                    <button @click="act(r.id, 'approve')" class="text-xs text-emerald-400 hover:underline mr-2">Approve</button>
+                    <button @click="act(r.id, 'reject')" class="text-xs text-red-400 hover:underline">Reject</button>
+                  </span>
+                </template>
+              </td>
+            </tr>
+          </template>
+          <template x-if="items.length === 0">
+            <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No refunds found.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-xs text-slate-400">
+      <span x-text="'Total: ' + total"></span>
+      <div class="flex gap-2">
+        <button @click="page = Math.max(1, page - 1); load()" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+        <button @click="page++; load()" :disabled="page * limit >= total"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function refunds() {
+      return {
+        items: [], total: 0, status: '', page: 1, limit: 50, error: null,
+        createOpen: false, form: { payment_id: '', amount: '', reason: '', reason_code: 'customer_request' },
+        async init() {
+          await AylamAdmin.boot('refunds');
+          const pm = new URLSearchParams(location.search).get('payment_id');
+          if (pm) { this.createOpen = true; this.form.payment_id = pm; }
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
+            if (this.status) params.set('status', this.status);
+            const data = await AylamAdmin.api('/admin/refunds?' + params.toString());
+            this.items = data.items || [];
+            this.total = data.total || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async create() {
+          try {
+            await AylamAdmin.api('/admin/refunds/create', { method: 'POST', body: this.form });
+            this.createOpen = false;
+            AylamAdmin.toast('Refund created.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async act(id, action) {
+          if (!confirm('Process refund ' + action + '?')) return;
+          try {
+            await AylamAdmin.api('/admin/refunds/' + id + '/' + action, { method: 'POST' });
+            AylamAdmin.toast('Refund ' + action + 'd.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

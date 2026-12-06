@@ -1,0 +1,12 @@
+# Environment / secrets
+.env
+
+# Composer (optional, if added later)
+/vendor/
+composer.lock
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

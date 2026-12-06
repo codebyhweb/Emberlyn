@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moderation — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="moderation()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Moderation Queue</h1>
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-slate-400">Open reports: <span class="text-emerald-400 font-semibold" x-text="openReports"></span></span>
+        <select x-model="status" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="open">Open</option>
+          <option value="investigating">Investigating</option>
+          <option value="resolved">Resolved</option>
+          <option value="escalated">Escalated</option>
+          <option value="closed">Closed</option>
+          <option value="">All</option>
+        </select>
+        <select x-model="entityType" @change="load()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="">All types</option>
+          <option value="message">Message</option>
+          <option value="moment">Moment</option>
+          <option value="comment">Comment</option>
+          <option value="ai_message">AI message</option>
+          <option value="media">Media</option>
+          <option value="user">User</option>
+          <option value="couple">Couple</option>
+        </select>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden mb-6">
+      <div class="px-5 py-4 text-sm font-semibold text-slate-300 border-b border-slate-800">Reports</div>
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">ID</th>
+            <th class="text-left px-4 py-3">Type</th>
+            <th class="text-left px-4 py-3">Entity</th>
+            <th class="text-left px-4 py-3">Reason</th>
+            <th class="text-left px-4 py-3">Reporter</th>
+            <th class="text-left px-4 py-3">Status</th>
+            <th class="text-left px-4 py-3">Created</th>
+            <th class="text-left px-4 py-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="r in reports" :key="r.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="r.id"></td>
+              <td class="px-4 py-3" x-text="r.reported_entity_type"></td>
+              <td class="px-4 py-3 text-xs font-mono" x-text="r.reported_entity_id"></td>
+              <td class="px-4 py-3 text-xs" x-text="r.reason"></td>
+              <td class="px-4 py-3 text-xs" x-text="r.reporter_user_id"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
+                      :class="r.status === 'open' ? 'bg-amber-500/15 text-amber-400' : r.status === 'resolved' || r.status === 'closed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'"
+                      x-text="r.status"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(r.created_at)"></td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button @click="act('approve', r.reported_entity_type, r.reported_entity_id)" class="text-xs text-emerald-400 hover:underline mr-2">Approve</button>
+                <button @click="act('remove', r.reported_entity_type, r.reported_entity_id)" class="text-xs text-red-400 hover:underline mr-2">Remove</button>
+                <button @click="act('escalate', r.reported_entity_type, r.reported_entity_id)" class="text-xs text-amber-400 hover:underline">Escalate</button>
+              </td>
+            </tr>
+          </template>
+          <template x-if="reports.length === 0">
+            <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No reports in this view.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="px-5 py-4 text-sm font-semibold text-slate-300 border-b border-slate-800">Moderation History</div>
+      <table class="w-full text-sm">
+        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="text-left px-4 py-3">Admin</th>
+            <th class="text-left px-4 py-3">Entity</th>
+            <th class="text-left px-4 py-3">Action</th>
+            <th class="text-left px-4 py-3">Reason</th>
+            <th class="text-left px-4 py-3">At</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-300">
+          <template x-for="h in history" :key="h.id">
+            <tr class="border-t border-slate-800">
+              <td class="px-4 py-3 text-xs font-mono" x-text="h.admin_id"></td>
+              <td class="px-4 py-3 text-xs" x-text="h.entity_type + ' #' + h.entity_id"></td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-slate-700/60 text-slate-300" x-text="h.action"></span>
+              </td>
+              <td class="px-4 py-3 text-xs" x-text="h.reason || '—'"></td>
+              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(h.created_at)"></td>
+            </tr>
+          </template>
+          <template x-if="history.length === 0">
+            <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No moderation actions yet.</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function moderation() {
+      return {
+        reports: [], history: [], openReports: 0, status: 'open', entityType: '', error: null,
+        async init() {
+          await AylamAdmin.boot('moderation');
+          await this.load();
+        },
+        async load() {
+          try {
+            const params = new URLSearchParams();
+            if (this.status) params.set('status', this.status);
+            if (this.entityType) params.set('entity_type', this.entityType);
+            const data = await AylamAdmin.api('/admin/moderation/queue?' + params.toString());
+            this.reports = data.reports || [];
+            this.history = data.moderation_history || [];
+            this.openReports = data.open_reports || 0;
+          } catch (e) { this.error = e.message; }
+        },
+        async act(action, entityType, entityId) {
+          const reason = action === 'remove' || action === 'escalate'
+            ? (prompt('Reason for ' + action + ':', '') || '') : '';
+          try {
+            await AylamAdmin.api('/admin/moderation/action', {
+              method: 'POST',
+              body: { entity_type: entityType, entity_id: entityId, action, reason },
+            });
+            AylamAdmin.toast('Action recorded: ' + action);
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

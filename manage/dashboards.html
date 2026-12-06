@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Dashboards — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="dashboards()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Custom Dashboards</h1>
+      <button @click="createOpen = !createOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">+ New dashboard</button>
+    </div>
+
+    <div x-show="createOpen" class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-5">
+      <div class="flex gap-3">
+        <input x-model="newName" placeholder="Dashboard name"
+               class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 flex-1" />
+        <select x-model="newType" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+          <option value="custom">Custom</option>
+          <option value="executive">Executive</option>
+          <option value="product">Product</option>
+          <option value="revenue">Revenue</option>
+          <option value="retention">Retention</option>
+        </select>
+        <button @click="create()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Create</button>
+      </div>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="grid md:grid-cols-3 gap-4">
+      <template x-for="dash in list" :key="dash.id">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold text-white" x-text="dash.dashboard_name"></div>
+              <div class="text-xs text-slate-500 mt-0.5" x-text="dash.dashboard_type + (dash.is_shared ? ' · shared' : '')"></div>
+            </div>
+            <div class="flex gap-2">
+              <button @click="open(dash.id)" class="text-xs text-emerald-400 hover:underline">Open</button>
+              <button @click="remove(dash)" class="text-xs text-red-400 hover:underline">Delete</button>
+            </div>
+          </div>
+        </div>
+      </template>
+      <template x-if="list.length === 0">
+        <div class="col-span-3 text-slate-500 text-sm text-center py-10">No dashboards yet.</div>
+      </template>
+    </div>
+
+    <!-- Builder -->
+    <template x-if="current">
+      <div class="fixed inset-0 bg-black/70 z-40 overflow-y-auto">
+        <div class="max-w-5xl mx-auto my-8 bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="text-lg font-bold text-white" x-text="current.dashboard_name"></div>
+            <div class="flex gap-2">
+              <button @click="addWidgetOpen = !addWidgetOpen" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-3 py-1.5 rounded-lg">+ Widget</button>
+              <button @click="close()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-3 py-1.5 rounded-lg">Close</button>
+            </div>
+          </div>
+
+          <div x-show="addWidgetOpen" class="bg-slate-800/50 rounded-lg p-4 mb-4">
+            <div class="grid md:grid-cols-5 gap-2">
+              <select x-model="wType" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200">
+                <option value="kpi">KPI</option>
+                <option value="line">Line</option>
+                <option value="bar">Bar</option>
+                <option value="pie">Pie</option>
+              </select>
+              <input x-model="wMetric" placeholder="metric (e.g. mrr, dau)"
+                     class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 placeholder-slate-500" />
+              <input x-model="wTitle" placeholder="Title"
+                     class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 placeholder-slate-500" />
+              <select x-model="wDays" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200">
+                <option value="7">7 days</option>
+                <option value="30">30 days</option>
+                <option value="90">90 days</option>
+              </select>
+              <button @click="addWidget()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded">Add</button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <template x-for="w in current.widgets" :key="w.id">
+              <div class="bg-slate-800/40 border border-slate-700 rounded-lg p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="text-sm font-semibold text-slate-200" x-text="w.title"></div>
+                  <button @click="removeWidget(w)" class="text-xs text-red-400 hover:underline">✕</button>
+                </div>
+                <div x-show="widgetsData[w.id] && widgetsData[w.id].kind === 'kpi'" class="text-3xl font-bold text-emerald-400"
+                     x-text="fmtData(widgetsData[w.id]?.value)"></div>
+                <div x-show="widgetsData[w.id] && widgetsData[w.id].kind === 'line'"
+                     x-html="AylamAdmin.lineChart(widgetsData[w.id].labels, widgetsData[w.id].values)"></div>
+                <div x-show="widgetsData[w.id] && widgetsData[w.id].kind === 'table'"
+                     class="text-xs text-slate-500" x-text="'Metric: ' + w.metric + ' (no series yet — try dau/mrr)'"></div>
+              </div>
+            </template>
+            <template x-if="current.widgets.length === 0">
+              <div class="col-span-2 text-slate-500 text-xs text-center py-8">Add widgets to build this dashboard.</div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function dashboards() {
+      return {
+        list: [], current: null, widgetsData: {}, error: null,
+        createOpen: false, newName: '', newType: 'custom',
+        addWidgetOpen: false, wType: 'kpi', wMetric: 'dau', wTitle: '', wDays: '30',
+        async init() {
+          await AylamAdmin.boot('dashboards');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/dashboards');
+            this.list = data.dashboards || [];
+          } catch (e) { this.error = e.message; }
+        },
+        async create() {
+          try {
+            await AylamAdmin.api('/admin/dashboards/create', { method: 'POST', body: { name: this.newName, type: this.newType } });
+            this.newName = ''; this.createOpen = false;
+            AylamAdmin.toast('Dashboard created.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async open(id) {
+          try {
+            this.current = await AylamAdmin.api('/admin/dashboards/' + id);
+            this.widgetsData = {};
+            await this.loadWidgetData();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        close() { this.current = null; this.addWidgetOpen = false; },
+        async addWidget() {
+          try {
+            await AylamAdmin.api('/admin/dashboards/widget', {
+              method: 'POST',
+              body: { dashboard_id: this.current.id, widget_type: this.wType, metric: this.wMetric, title: this.wTitle || this.wMetric, params: { days: Number(this.wDays) } },
+            });
+            this.addWidgetOpen = false;
+            AylamAdmin.toast('Widget added.');
+            await this.open(this.current.id);
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async removeWidget(w) {
+          try {
+            await AylamAdmin.api('/admin/dashboards/widget/' + w.id, { method: 'DELETE' });
+            AylamAdmin.toast('Widget removed.');
+            await this.open(this.current.id);
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async remove(dash) {
+          if (!confirm('Delete dashboard "' + dash.dashboard_name + '"?')) return;
+          try {
+            await AylamAdmin.api('/admin/dashboards/delete', { method: 'DELETE', body: { id: dash.id } });
+            AylamAdmin.toast('Dashboard deleted.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async loadWidgetData() {
+          if (!this.current) return;
+          for (const w of this.current.widgets) {
+            try {
+              const data = await AylamAdmin.api('/admin/dashboards/' + this.current.id + '/widget-data?widget_id=' + w.id);
+              this.widgetsData[w.id] = data.data;
+            } catch (e) { /* widget stays empty */ }
+          }
+        },
+        fmtData(v) {
+          if (v == null) return '—';
+          return typeof v === 'number' ? AylamAdmin.fmt(v) : v;
+        },
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>body{background:radial-gradient(1200px 600px at 20% -10%, #134E4A 0%, #0f172a 55%);}</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4" x-data="login()">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-6">
+      <div class="text-emerald-400 text-2xl font-extrabold tracking-tight">Aylam<span class="text-slate-400"> Admin</span></div>
+      <div class="text-slate-500 text-sm mt-1">The moments between us.</div>
+    </div>
+    <form @submit.prevent="submit()" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h1 class="text-white text-lg font-bold mb-4">Sign in</h1>
+      <template x-if="error">
+        <div class="mb-4 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2" x-text="error"></div>
+      </template>
+      <label class="block text-xs text-slate-400 mb-1">Email</label>
+      <input type="email" x-model="email" required autocomplete="username"
+             class="w-full mb-3 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <label class="block text-xs text-slate-400 mb-1">Password</label>
+      <input type="password" x-model="password" required autocomplete="current-password"
+             class="w-full mb-5 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <button type="submit" :disabled="loading"
+              class="w-full rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 text-sm disabled:opacity-60">
+        <span x-text="loading ? 'Signing in…' : 'Sign in'"></span>
+      </button>
+      <div class="text-center mt-4">
+        <a href="forgot-password.html" class="text-xs text-emerald-400 hover:underline">Forgot password?</a>
+      </div>
+    </form>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function login() {
+      return {
+        email: '',
+        password: '',
+        loading: false,
+        error: null,
+        async submit() {
+          this.loading = true;
+          this.error = null;
+          try {
+            const data = await AylamAdmin.api('/admin/auth/login', {
+              method: 'POST',
+              body: { email: this.email, password: this.password },
+            });
+            AylamAdmin.setToken(data.token);
+            AylamAdmin.setProfile(data.admin);
+            localStorage.setItem('aylam_admin_permissions', JSON.stringify(data.admin.permissions || []));
+            location.href = 'dashboard.html';
+          } catch (e) {
+            this.error = e.message;
+          } finally {
+            this.loading = false;
+          }
+        },
+      };
+    }
+  </script>
+</body>
+</html>

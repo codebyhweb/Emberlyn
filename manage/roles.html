@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roles — Aylam Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950" x-data="roles()" x-init="init()">
+  <div id="layout"></div>
+  <div id="page">
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-bold text-white">Roles &amp; Access</h1>
+      <template x-if="!canManage">
+        <span class="text-xs text-slate-500 bg-slate-800 rounded-full px-3 py-1">View-only</span>
+      </template>
+      <template x-if="canManage">
+        <button @click="openCreate()" class="text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2">＋ New role</button>
+      </template>
+    </div>
+
+    <template x-if="error"><div class="mb-4 text-sm text-red-400" x-text="error"></div></template>
+
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <template x-for="role in roles" :key="role.id">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold text-white" x-text="role.role_name"></div>
+            <span class="text-[10px] uppercase tracking-wide rounded-full px-2 py-0.5"
+                  :class="role.is_system ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'"
+                  x-text="role.is_system ? 'system' : 'custom'"></span>
+          </div>
+          <div class="text-xs text-slate-400 mt-1" x-text="role.description || '—'"></div>
+          <div class="text-xs text-slate-500 mt-2" x-text="role.member_count + ' member(s)'"></div>
+          <template x-if="canManage && !role.is_system">
+            <div class="flex gap-2 mt-3">
+              <button @click="edit(role)" class="text-xs text-emerald-400 hover:underline">Edit</button>
+              <button @click="remove(role)" class="text-xs text-red-400 hover:underline">Delete</button>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+
+    <!-- Create/edit modal -->
+    <template x-if="modal">
+      <div class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4" @click.self="modal=false">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md">
+          <h2 class="text-white font-bold mb-4" x-text="editingId ? 'Edit role' : 'New role'"></h2>
+          <label class="block text-xs text-slate-400 mb-1">Role name</label>
+          <input type="text" x-model="form.role_name" class="w-full mb-3 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs text-slate-400 mb-1">Description</label>
+          <input type="text" x-model="form.description" class="w-full mb-4 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="flex gap-2 justify-end">
+            <button @click="modal=false" class="text-sm text-slate-400 px-4 py-2">Cancel</button>
+            <button @click="save()" class="text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2">Save</button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <script src="assets/admin.js"></script>
+  <script>
+    function roles() {
+      return {
+        roles: [], canManage: false, modal: false, editingId: 0, error: null,
+        form: { role_name: '', description: '' },
+        async init() {
+          this.canManage = AylamAdmin.can('roles.manage');
+          await AylamAdmin.boot('roles');
+          await this.load();
+        },
+        async load() {
+          try {
+            const data = await AylamAdmin.api('/admin/roles');
+            this.roles = data.roles || [];
+          } catch (e) { this.error = e.message; }
+        },
+        openCreate() { this.editingId = 0; this.form = { role_name: '', description: '' }; this.modal = true; },
+        edit(role) { this.editingId = role.id; this.form = { role_name: role.role_name, description: role.description || '' }; this.modal = true; },
+        async save() {
+          try {
+            if (this.editingId) {
+              await AylamAdmin.api('/admin/roles/update', { method: 'PUT', body: { id: this.editingId, ...this.form } });
+              AylamAdmin.toast('Role updated.');
+            } else {
+              await AylamAdmin.api('/admin/roles/create', { method: 'POST', body: this.form });
+              AylamAdmin.toast('Role created.');
+            }
+            this.modal = false;
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+        async remove(role) {
+          if (!confirm('Delete role "' + role.role_name + '"?')) return;
+          try {
+            await AylamAdmin.api('/admin/roles/delete', { method: 'DELETE', body: { id: role.id } });
+            AylamAdmin.toast('Role deleted.');
+            await this.load();
+          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+        },
+      };
+    }
+  </script>
+</body>
+</html>
