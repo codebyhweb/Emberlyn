@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\CoupleStat;
-use Aylam\Models\Event;
-use Aylam\Models\Goal;
-use Aylam\Models\GoalMilestone;
-use Aylam\Models\Habit;
-use Aylam\Models\Pair;
-use Aylam\Models\Task;
-use Aylam\Services\GamificationService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\CoupleStat;
+use Emberlyn\Models\Event;
+use Emberlyn\Models\Goal;
+use Emberlyn\Models\GoalMilestone;
+use Emberlyn\Models\Habit;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Task;
+use Emberlyn\Services\GamificationService;
 
 /**
  * Phase 5 — Planner dashboard aggregation.
@@ -62,13 +62,13 @@ final class PlannerController
         // Habits (top 5).
         $habits = [];
         foreach (array_slice(Habit::listForPair($pairId), 0, 5) as $row) {
-            $streak = \Aylam\Models\HabitLog::streak((int) $row['id']);
+            $streak = \Emberlyn\Models\HabitLog::streak((int) $row['id']);
             $habits[] = Habit::hydrate($row, [
-                'today_completed' => \Aylam\Models\HabitLog::isCompletedOn((int) $row['id'], $userId, $today),
+                'today_completed' => \Emberlyn\Models\HabitLog::isCompletedOn((int) $row['id'], $userId, $today),
                 'current_streak' => $streak['current'],
                 'longest_streak' => $streak['longest'],
                 'last_completed_date' => $streak['last_completed_date'],
-                'total_completions' => \Aylam\Models\HabitLog::count((int) $row['id']),
+                'total_completions' => \Emberlyn\Models\HabitLog::count((int) $row['id']),
             ]);
         }
 

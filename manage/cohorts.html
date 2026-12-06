@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cohorts — Aylam Admin</title>
+  <title>Cohorts — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -48,13 +48,13 @@
                 <tr class="border-t border-slate-800">
                   <td class="px-4 py-3 font-medium text-white" x-text="row.cohort.cohort_name"></td>
                   <td class="px-4 py-3 text-xs" x-text="row.cohort.cohort_type"></td>
-                  <td class="px-4 py-3" x-text="AylamAdmin.fmt(row.members)"></td>
+                  <td class="px-4 py-3" x-text="EmberlynAdmin.fmt(row.members)"></td>
                   <td class="px-4 py-3 text-xs" x-text="((row.engagement.activation_rate || 0) * 100).toFixed(1) + '%'"></td>
                   <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[1])"></td>
                   <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[7])"></td>
                   <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[30])"></td>
                   <td class="px-4 py-3 text-xs" x-text="fmtRate(row.retention_curve[90])"></td>
-                  <td class="px-4 py-3 text-xs text-emerald-400" x-text="'$' + AylamAdmin.fmt(row.monetization.revenue)"></td>
+                  <td class="px-4 py-3 text-xs text-emerald-400" x-text="'$' + EmberlynAdmin.fmt(row.monetization.revenue)"></td>
                 </tr>
               </template>
               <template x-if="d.cohorts.length === 0">
@@ -66,7 +66,7 @@
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div class="text-sm font-semibold text-slate-300 mb-3">Cohort retention heatmap</div>
-          <div x-html="AylamAdmin.heatmap(d.cohorts.map(r => ({ cohort_name: r.cohort.cohort_name, curve: r.retention_curve })))"></div>
+          <div x-html="EmberlynAdmin.heatmap(d.cohorts.map(r => ({ cohort_name: r.cohort.cohort_name, curve: r.retention_curve })))"></div>
         </div>
       </div>
     </template>
@@ -80,13 +80,13 @@
       return {
         d: null, error: null, type: '',
         async init() {
-          await AylamAdmin.boot('cohorts');
+          await EmberlynAdmin.boot('cohorts');
           await this.load();
         },
         async load() {
           try {
             const q = this.type ? '?type=' + this.type : '';
-            this.d = await AylamAdmin.api('/admin/cohorts' + q);
+            this.d = await EmberlynAdmin.api('/admin/cohorts' + q);
           } catch (e) { this.error = e.message; }
         },
       };

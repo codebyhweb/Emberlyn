@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Services\HealthScoreService;
-use Aylam\Services\MonitoringService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Services\HealthScoreService;
+use Emberlyn\Services\MonitoringService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 15 — System metrics & health (admin).

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AnalyticsReport;
+use Emberlyn\Models\AnalyticsReport;
 
 /**
  * Phase 13 — Reporting engine.

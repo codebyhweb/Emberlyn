@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AIInsight;
-use Aylam\Models\Pair;
-use Aylam\Models\User;
-use Aylam\Services\InsightEngineService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AIInsight;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\User;
+use Emberlyn\Services\InsightEngineService;
 
 /**
  * Phase 7 — Relationship intelligence insights & recommendations.

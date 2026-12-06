@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Services\LogAggregationService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Services\LogAggregationService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 15 — Log aggregation explorer (admin).

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Config\Database;
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Services\AnalyticsIngestionService;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\MetricsAggregationService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\RateLimiter;
-use Aylam\Services\Validator;
+use Emberlyn\Config\Database;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\AnalyticsIngestionService;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\MetricsAggregationService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\RateLimiter;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 10 — Analytics ingestion + in-app analytics.

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\ChatThread;
-use Aylam\Models\Message;
-use Aylam\Models\Moment;
-use Aylam\Models\Mood;
-use Aylam\Models\Pair;
-use Aylam\Models\Streak;
-use Aylam\Models\Task;
+use Emberlyn\Models\ChatThread;
+use Emberlyn\Models\Message;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\Mood;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Streak;
+use Emberlyn\Models\Task;
 
 /**
  * Computes current/longest streaks from stored activity and caches them in

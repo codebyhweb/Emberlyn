@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 14 migration: Finance, Billing & Monetization
+-- Emberlyn — Phase 14 migration: Finance, Billing & Monetization
 -- Run against an existing Phase 13 database:
---   mysql -u root -p aylam < backend/database/migrations/014_finance_billing.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/014_finance_billing.sql
 -- ============================================================
 
 -- ------------------------------------------------------------

@@ -173,11 +173,11 @@ export default function PairingScreen({ navigation }: Props) {
           >
             {partnerJoined ? (
               <LinearGradient colors={['#10B981', '#059669']} style={styles.actionButton}>
-                <Text style={styles.actionButtonTextActive}>Enter Aylam</Text>
+                <Text style={styles.actionButtonTextActive}>Enter Emberlyn</Text>
               </LinearGradient>
             ) : (
               <View style={[styles.actionButton, styles.actionButtonWaiting]}>
-                <Text style={styles.actionButtonTextWaiting}>Enter Aylam anyway</Text>
+                <Text style={styles.actionButtonTextWaiting}>Enter Emberlyn anyway</Text>
               </View>
             )}
           </TouchableOpacity>

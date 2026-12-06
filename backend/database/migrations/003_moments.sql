@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 3 migration: Moments & Memory Timeline
+-- Emberlyn — Phase 3 migration: Moments & Memory Timeline
 -- Run against an existing Phase 2 database:
---   mysql -u root -p aylam < backend/database/migrations/003_moments.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/003_moments.sql
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS moments (

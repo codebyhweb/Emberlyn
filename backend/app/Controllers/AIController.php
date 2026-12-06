@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AIInsight;
-use Aylam\Models\CoupleStat;
-use Aylam\Models\Pair;
-use Aylam\Models\User;
-use Aylam\Services\AIUsageService;
-use Aylam\Services\ContextService;
-use Aylam\Services\InsightEngineService;
-use Aylam\Services\ModelRouterService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AIInsight;
+use Emberlyn\Models\CoupleStat;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\User;
+use Emberlyn\Services\AIUsageService;
+use Emberlyn\Services\ContextService;
+use Emberlyn\Services\InsightEngineService;
+use Emberlyn\Services\ModelRouterService;
 
 /**
  * Phase 7 — AI dashboard analytics.

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Expense;
-use Aylam\Models\ExpenseSplit;
-use Aylam\Models\Pair;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\MediaUploader;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Expense;
+use Emberlyn\Models\ExpenseSplit;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\MediaUploader;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 6 — Expense tracking with per-person splits.

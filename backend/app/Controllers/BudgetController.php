@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Budget;
-use Aylam\Models\Pair;
-use Aylam\Services\GamificationService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Budget;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 6 — Shared budgets with live spend tracking.

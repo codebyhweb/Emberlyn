@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\User;
-use Aylam\Services\AccessControlService;
-use Aylam\Services\AuditLogService;
-use Aylam\Services\RateLimiter;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\User;
+use Emberlyn\Services\AccessControlService;
+use Emberlyn\Services\AuditLogService;
+use Emberlyn\Services\RateLimiter;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 8 — Vault PIN / unlock / lock.

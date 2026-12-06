@@ -29,7 +29,7 @@ export default function AIChatScreen({ navigation }: Props) {
         ListHeaderComponent={
           <>
             <Text style={styles.title}>AI Conversations</Text>
-            <Text style={styles.subtitle}>Your chats with the Aylam AI.</Text>
+            <Text style={styles.subtitle}>Your chats with the Emberlyn AI.</Text>
             <Pressable
               style={styles.newChat}
               onPress={() => navigation.navigate('AIChatThread', { assistant: 'general' })}

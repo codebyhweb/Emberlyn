@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\BillingEvent;
-use Aylam\Models\Invoice;
-use Aylam\Models\Payment;
-use Aylam\Models\PaymentRetry;
-use Aylam\Models\RevenueLedger;
-use Aylam\Models\Subscription;
-use Aylam\Models\SubscriptionPlan;
+use Emberlyn\Models\BillingEvent;
+use Emberlyn\Models\Invoice;
+use Emberlyn\Models\Payment;
+use Emberlyn\Models\PaymentRetry;
+use Emberlyn\Models\RevenueLedger;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Models\SubscriptionPlan;
 
 /**
  * Phase 14 — Billing engine.
@@ -86,7 +86,7 @@ final class BillingService
         $delta = $proratedNew - $proratedOld;
 
         Subscription::updateStatus($subscriptionId, Subscription::STATUS_ACTIVE);
-        $db = \Aylam\Config\Database::connection();
+        $db = \Emberlyn\Config\Database::connection();
         $db->prepare('UPDATE subscriptions SET plan_id = :plan_id, updated_at = NOW() WHERE id = :id')
             ->execute(['plan_id' => (int) $newPlan['id'], 'id' => $subscriptionId]);
 
@@ -252,7 +252,7 @@ final class BillingService
         BillingEvent::record('billing.payment_success', $subscriptionId, null, ['reference' => $reference, 'expires' => $newExpiry]);
 
         // Mark any open invoice paid.
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             "SELECT id FROM invoices WHERE subscription_id = :subscription_id AND status IN ('draft','issued') ORDER BY id DESC LIMIT 1"
         );
         $stmt->execute(['subscription_id' => $subscriptionId]);

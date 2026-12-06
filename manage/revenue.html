@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Revenue Analytics — Aylam Admin</title>
+  <title>Revenue Analytics — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -22,19 +22,19 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">MRR</div>
-            <div class="text-2xl font-bold text-emerald-400 mt-1">$<span x-text="AylamAdmin.fmt(d.mrr)"></span></div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1">$<span x-text="EmberlynAdmin.fmt(d.mrr)"></span></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">ARR</div>
-            <div class="text-2xl font-bold text-emerald-400 mt-1">$<span x-text="AylamAdmin.fmt(d.arr)"></span></div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1">$<span x-text="EmberlynAdmin.fmt(d.arr)"></span></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">ARPU</div>
-            <div class="text-2xl font-bold text-white mt-1">$<span x-text="AylamAdmin.fmt(d.arpu)"></span></div>
+            <div class="text-2xl font-bold text-white mt-1">$<span x-text="EmberlynAdmin.fmt(d.arpu)"></span></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">LTV</div>
-            <div class="text-2xl font-bold text-white mt-1">$<span x-text="AylamAdmin.fmt(d.ltv)"></span></div>
+            <div class="text-2xl font-bold text-white mt-1">$<span x-text="EmberlynAdmin.fmt(d.ltv)"></span></div>
           </div>
         </div>
 
@@ -60,11 +60,11 @@
         <div class="grid md:grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">MRR series (12 months)</div>
-            <div x-html="AylamAdmin.lineChart(Object.keys(d.mrr_series), Object.values(d.mrr_series), { color: '#10B981', fill: '#10B981' })"></div>
+            <div x-html="EmberlynAdmin.lineChart(Object.keys(d.mrr_series), Object.values(d.mrr_series), { color: '#10B981', fill: '#10B981' })"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Monthly revenue (12 months)</div>
-            <div x-html="AylamAdmin.barChart(d.monthly_revenue.map(m => m.month), d.monthly_revenue.map(m => m.revenue), { color: '#0ea5e9' })"></div>
+            <div x-html="EmberlynAdmin.barChart(d.monthly_revenue.map(m => m.month), d.monthly_revenue.map(m => m.revenue), { color: '#0ea5e9' })"></div>
           </div>
         </div>
       </div>
@@ -76,12 +76,12 @@
       return {
         d: null, error: null,
         async init() {
-          await AylamAdmin.boot('revenue');
+          await EmberlynAdmin.boot('revenue');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/revenue');
+            this.d = await EmberlynAdmin.api('/admin/revenue');
           } catch (e) { this.error = e.message; }
         },
       };

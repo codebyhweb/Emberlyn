@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\Response;
-use Aylam\Models\AbuseReport;
-use Aylam\Models\InvestigationCase;
-use Aylam\Models\Message;
-use Aylam\Models\ModerationAction;
-use Aylam\Models\Moment;
-use Aylam\Models\MomentComment;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AbuseReport;
+use Emberlyn\Models\InvestigationCase;
+use Emberlyn\Models\Message;
+use Emberlyn\Models\ModerationAction;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\MomentComment;
 
 /**
  * Phase 12 — Content moderation: queue + actions.

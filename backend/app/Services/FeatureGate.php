@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\Response;
-use Aylam\Models\Subscription;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Subscription;
 
 /**
  * Phase 10 — Centralized premium feature gating.
@@ -33,7 +33,7 @@ final class FeatureGate
         if ($subscription === null) {
             return false;
         }
-        $plan = \Aylam\Models\SubscriptionPlan::findById((int) $subscription['plan_id']);
+        $plan = \Emberlyn\Models\SubscriptionPlan::findById((int) $subscription['plan_id']);
         $features = $plan['features'] ?? [];
         if (in_array('premium', $features, true)) {
             return true; // premium_plus inherits everything

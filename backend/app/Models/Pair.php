@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Models;
+namespace Emberlyn\Models;
 
-use Aylam\Config\Database;
+use Emberlyn\Config\Database;
 
 /**
  * One-to-one relationship binding between two users.

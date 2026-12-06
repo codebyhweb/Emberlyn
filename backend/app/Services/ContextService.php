@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\AIContextStore;
-use Aylam\Models\CoupleStat;
-use Aylam\Models\Pair;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\AIContextStore;
+use Emberlyn\Models\CoupleStat;
+use Emberlyn\Models\Pair;
 
 /**
  * Assembles the "long-term couple memory" context that is injected into
- * every AI prompt. Reads live counts/trends across all Aylam modules and
+ * every AI prompt. Reads live counts/trends across all Emberlyn modules and
  * caches the assembled snapshot in ai_context_store for a short TTL.
  *
  * The same snapshot powers the /ai/analytics endpoint.
@@ -39,7 +39,7 @@ final class ContextService
         $db = Database::connection();
 
         // Couple identity + milestone.
-        $pair = \Aylam\Models\Pair::findById($pairId);
+        $pair = \Emberlyn\Models\Pair::findById($pairId);
         $pairedOn = $pair['paired_at'] ?? null;
         $years = 0;
         if ($pairedOn !== null && strtotime((string) $pairedOn) > 0) {
@@ -143,7 +143,7 @@ final class ContextService
         );
 
         // Long-term memories the couple has explicitly saved.
-        $longTerm = \Aylam\Models\AIMemory::listForPair($pairId, null, 30);
+        $longTerm = \Emberlyn\Models\AIMemory::listForPair($pairId, null, 30);
         $preferences = [];
         $anniversary = null;
         foreach ($longTerm as $memory) {

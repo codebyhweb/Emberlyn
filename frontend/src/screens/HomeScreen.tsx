@@ -113,7 +113,7 @@ export default function HomeScreen({ navigation }: Props) {
   const aiMessage =
     aiInsights?.[0]?.content ??
     wellnessInsights?.[0]?.insight_description ??
-    'Ask Aylam for date ideas, recaps, and more.';
+    'Ask Emberlyn for date ideas, recaps, and more.';
 
   const sendPulse = () => {
     dispatch(showToast({ type: 'success', message: 'Pulse sent — they will feel it' }));
@@ -209,7 +209,7 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         </TouchableOpacity>
 
-        {/* Aylam AI Card */}
+        {/* Emberlyn AI Card */}
         <LinearGradient
           colors={['rgba(94, 234, 212, 0.1)', 'rgba(16, 185, 129, 0.04)']}
           start={{ x: 0, y: 0 }}
@@ -220,9 +220,9 @@ export default function HomeScreen({ navigation }: Props) {
             <Text style={styles.aiAvatarText}>A</Text>
           </LinearGradient>
           <View style={styles.aiContent}>
-            <Text style={styles.cardEyebrow}>Aylam AI</Text>
+            <Text style={styles.cardEyebrow}>Emberlyn AI</Text>
             <Text style={styles.aiMessage}>{aiMessage}</Text>
-            <Text style={styles.aiAction} onPress={() => navigation.navigate('AI')}>Ask Aylam →</Text>
+            <Text style={styles.aiAction} onPress={() => navigation.navigate('AI')}>Ask Emberlyn →</Text>
           </View>
         </LinearGradient>
 

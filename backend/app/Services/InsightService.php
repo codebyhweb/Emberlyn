@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\ChatThread;
-use Aylam\Models\Checkin;
-use Aylam\Models\Message;
-use Aylam\Models\Moment;
-use Aylam\Models\Mood;
-use Aylam\Models\Pair;
-use Aylam\Models\RelationshipInsight;
-use Aylam\Models\RelationshipScore;
+use Emberlyn\Models\ChatThread;
+use Emberlyn\Models\Checkin;
+use Emberlyn\Models\Message;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\Mood;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\RelationshipInsight;
+use Emberlyn\Models\RelationshipScore;
 
 /**
  * Generates data-driven relationship insights by comparing this week's

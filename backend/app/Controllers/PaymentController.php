@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\Payment;
-use Aylam\Models\Subscription;
-use Aylam\Models\SubscriptionPlan;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\BillingService;
-use Aylam\Services\FraudDetectionService;
-use Aylam\Services\PaymentGatewayService;
-use Aylam\Services\PaymentService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Payment;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Models\SubscriptionPlan;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\BillingService;
+use Emberlyn\Services\FraudDetectionService;
+use Emberlyn\Services\PaymentGatewayService;
+use Emberlyn\Services\PaymentService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 10 — Payments (provider-agnostic checkout + webhook).

@@ -1,11 +1,11 @@
 -- ============================================================
--- Aylam — Phase 16 migration: Spaces (multi-space membership)
+-- Emberlyn — Phase 16 migration: Spaces (multi-space membership)
 -- A user can create/join MULTIPLE spaces. Each space holds exactly
 -- 2 members (a couple). create/join now require an authenticated
 -- account (both partners register + log in first).
 -- ============================================================
 
-USE aylam;
+USE emberlyn;
 
 -- Couple space: name + a join code. Creator owns it.
 CREATE TABLE IF NOT EXISTS spaces (

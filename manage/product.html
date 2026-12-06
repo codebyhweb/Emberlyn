@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Analytics — Aylam Admin</title>
+  <title>Product Analytics — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -26,11 +26,11 @@
         <div class="grid grid-cols-3 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Sessions</div>
-            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(Object.values(d.engagement.sessions).reduce((a, b) => a + b, 0))"></div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="EmberlynAdmin.fmt(Object.values(d.engagement.sessions).reduce((a, b) => a + b, 0))"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Active users</div>
-            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.engagement.active_users)"></div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="EmberlynAdmin.fmt(d.engagement.active_users)"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Avg session</div>
@@ -41,26 +41,26 @@
         <div class="grid md:grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Feature usage</div>
-            <div x-html="AylamAdmin.barChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
+            <div x-html="EmberlynAdmin.barChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Sessions per day</div>
-            <div x-html="AylamAdmin.lineChart(Object.keys(d.engagement.sessions), Object.values(d.engagement.sessions))"></div>
+            <div x-html="EmberlynAdmin.lineChart(Object.keys(d.engagement.sessions), Object.values(d.engagement.sessions))"></div>
           </div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div class="text-sm font-semibold text-slate-300 mb-3">Activation funnel — Registration → Pairing → First message → First memory → Premium</div>
-          <div x-html="AylamAdmin.funnelChart(d.funnel)"></div>
+          <div x-html="EmberlynAdmin.funnelChart(d.funnel)"></div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div class="text-sm font-semibold text-slate-300 mb-3">Feature adoption (module share)</div>
           <div class="flex items-center gap-6">
-            <div class="w-40" x-html="AylamAdmin.pieChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
+            <div class="w-40" x-html="EmberlynAdmin.pieChart(Object.keys(d.feature_usage), Object.values(d.feature_usage))"></div>
             <div class="space-y-1 text-xs text-slate-400">
               <template x-for="(v, k) in d.feature_usage" :key="k">
-                <div class="flex justify-between gap-6"><span x-text="k"></span><span class="text-white" x-text="AylamAdmin.fmt(v)"></span></div>
+                <div class="flex justify-between gap-6"><span x-text="k"></span><span class="text-white" x-text="EmberlynAdmin.fmt(v)"></span></div>
               </template>
             </div>
           </div>
@@ -76,12 +76,12 @@
         from: new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10),
         to: new Date().toISOString().slice(0, 10),
         async init() {
-          await AylamAdmin.boot('product');
+          await EmberlynAdmin.boot('product');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/analytics/product?from=' + this.from + '&to=' + this.to);
+            this.d = await EmberlynAdmin.api('/admin/analytics/product?from=' + this.from + '&to=' + this.to);
           } catch (e) { this.error = e.message; }
         },
       };

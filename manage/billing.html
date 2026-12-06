@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Billing — Aylam Admin</title>
+  <title>Billing — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -30,7 +30,7 @@
           <template x-for="(v, k) in d.subscriptions_by_status" :key="k">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
               <div class="text-xs text-slate-500 uppercase" x-text="k"></div>
-              <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(v)"></div>
+              <div class="text-2xl font-bold text-white mt-1" x-text="EmberlynAdmin.fmt(v)"></div>
             </div>
           </template>
         </div>
@@ -38,11 +38,11 @@
         <div class="grid md:grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Due for renewal</div>
-            <div class="text-2xl font-bold text-amber-400 mt-1" x-text="AylamAdmin.fmt(d.due_for_renewal)"></div>
+            <div class="text-2xl font-bold text-amber-400 mt-1" x-text="EmberlynAdmin.fmt(d.due_for_renewal)"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Pending retries</div>
-            <div class="text-2xl font-bold text-sky-400 mt-1" x-text="AylamAdmin.fmt(d.pending_retries)"></div>
+            <div class="text-2xl font-bold text-sky-400 mt-1" x-text="EmberlynAdmin.fmt(d.pending_retries)"></div>
           </div>
         </div>
 
@@ -59,20 +59,20 @@
       return {
         d: null, error: null, result: null, runMode: 'all',
         async init() {
-          await AylamAdmin.boot('billing');
+          await EmberlynAdmin.boot('billing');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/billing');
+            this.d = await EmberlynAdmin.api('/admin/billing');
           } catch (e) { this.error = e.message; }
         },
         async run() {
           try {
-            this.result = await AylamAdmin.api('/admin/billing/run', { method: 'POST', body: { mode: this.runMode } });
-            AylamAdmin.toast('Billing run completed.');
+            this.result = await EmberlynAdmin.api('/admin/billing/run', { method: 'POST', body: { mode: this.runMode } });
+            EmberlynAdmin.toast('Billing run completed.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Models;
+namespace Emberlyn\Models;
 
-use Aylam\Config\Database;
-use Aylam\Services\MoodCatalog;
+use Emberlyn\Config\Database;
+use Emberlyn\Services\MoodCatalog;
 use PDO;
 
 final class Mood

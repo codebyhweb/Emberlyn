@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\SupportTicket;
-use Aylam\Models\SupportTicketMessage;
+use Emberlyn\Models\SupportTicket;
+use Emberlyn\Models\SupportTicketMessage;
 
 /**
  * Phase 12 — Support desk operations.

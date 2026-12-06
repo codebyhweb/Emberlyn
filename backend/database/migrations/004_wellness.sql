@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 4 migration: Mood Tracking & Emotional Wellness
+-- Emberlyn — Phase 4 migration: Mood Tracking & Emotional Wellness
 -- Run against an existing Phase 3 database:
---   mysql -u root -p aylam < backend/database/migrations/004_wellness.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/004_wellness.sql
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS moods (

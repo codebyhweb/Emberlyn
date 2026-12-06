@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 13 migration: Analytics, BI & Growth Intelligence
+-- Emberlyn — Phase 13 migration: Analytics, BI & Growth Intelligence
 -- Run against an existing Phase 12 database:
---   mysql -u root -p aylam < backend/database/migrations/013_analytics_bi.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/013_analytics_bi.sql
 -- ============================================================
 
 -- ------------------------------------------------------------

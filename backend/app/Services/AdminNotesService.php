@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AdminNote;
+use Emberlyn\Models\AdminNote;
 
 /**
  * Phase 12 — Internal admin notes.

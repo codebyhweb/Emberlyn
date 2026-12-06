@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Report Center — Aylam Admin</title>
+  <title>Report Center — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -58,9 +58,9 @@
               <td class="px-4 py-3 text-xs" x-text="r.report_type"></td>
               <td class="px-4 py-3"><span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-slate-700/60 text-slate-300" x-text="r.format"></span></td>
               <td class="px-4 py-3 text-xs" x-text="r.created_by_email || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(r.generated_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(r.generated_at)"></td>
               <td class="px-4 py-3 text-right">
-                <a :href="AylamAdmin.API_BASE + '/admin/analytics/reports/download?id=' + r.id" class="text-xs text-emerald-400 hover:underline">Download</a>
+                <a :href="EmberlynAdmin.API_BASE + '/admin/analytics/reports/download?id=' + r.id" class="text-xs text-emerald-400 hover:underline">Download</a>
               </td>
             </tr>
           </template>
@@ -78,25 +78,25 @@
         items: [], error: null, genOpen: false,
         name: '', type: 'executive', format: 'csv', from: new Date().toISOString().slice(0, 10),
         async init() {
-          await AylamAdmin.boot('reporting');
+          await EmberlynAdmin.boot('reporting');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/analytics/reports');
+            const data = await EmberlynAdmin.api('/admin/analytics/reports');
             this.items = data.items || [];
           } catch (e) { this.error = e.message; }
         },
         async generate() {
           try {
-            await AylamAdmin.api('/admin/analytics/reports/generate', {
+            await EmberlynAdmin.api('/admin/analytics/reports/generate', {
               method: 'POST',
               body: { name: this.name || undefined, type: this.type, format: this.format, to: this.from },
             });
             this.genOpen = false;
-            AylamAdmin.toast('Report generated.');
+            EmberlynAdmin.toast('Report generated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

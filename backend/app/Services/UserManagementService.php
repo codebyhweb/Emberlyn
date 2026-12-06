@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Core\JWT;
-use Aylam\Models\Pair;
-use Aylam\Models\Session as UserSession;
-use Aylam\Models\Subscription;
-use Aylam\Models\User;
+use Emberlyn\Config\Database;
+use Emberlyn\Core\JWT;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Session as UserSession;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Models\User;
 
 /**
  * Phase 12 — User administration: search, profiles, lifecycle actions.

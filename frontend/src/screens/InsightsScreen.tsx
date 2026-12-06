@@ -42,7 +42,7 @@ export default function InsightsScreen({ navigation }: Props) {
 
       {insights.length === 0 ? (
         <Text style={styles.emptyText}>
-          No insights yet. As you check in, chat and create memories together, Aylam will surface gentle,
+          No insights yet. As you check in, chat and create memories together, Emberlyn will surface gentle,
           data-driven observations about your relationship.
         </Text>
       ) : (

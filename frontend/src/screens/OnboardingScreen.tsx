@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
-import AylamLogoMark from '../components/AylamLogoMark';
+import EmberlynLogoMark from '../components/EmberlynLogoMark';
 import Screen from '../components/Screen';
 import { RootStackParamList } from '../navigation/types';
 import { brand, colors, radius, typography } from '../theme';
@@ -17,7 +17,7 @@ import { brand, colors, radius, typography } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
 /**
- * Aylam onboarding — welcome screen.
+ * Emberlyn onboarding — welcome screen.
  * Floating brand mark, serif wordmark, tagline, description,
  * a primary "Create account" CTA and an outline "Log in" button.
  */
@@ -56,10 +56,10 @@ export default function OnboardingScreen({ navigation }: Props) {
       />
       <View style={styles.content}>
         <Animated.View style={[styles.orbWrap, { transform: [{ translateY }] }]}>
-          <AylamLogoMark size={128} />
+          <EmberlynLogoMark size={128} />
         </Animated.View>
 
-        <Text style={styles.wordmark}>Aylam</Text>
+        <Text style={styles.wordmark}>Emberlyn</Text>
         <Text style={styles.tagline}>The moments between us.</Text>
         <Text style={styles.description}>
           A private space for two — where you talk, remember, and grow, together.

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Config\Database;
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AdminLog;
-use Aylam\Models\Pair;
-use Aylam\Models\User;
-use Aylam\Services\AnalyticsService;
+use Emberlyn\Config\Database;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AdminLog;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\User;
+use Emberlyn\Services\AnalyticsService;
 
 /**
  * Phase 10 — Admin dashboard (web panel API). All actions require role=admin.

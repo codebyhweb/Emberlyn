@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Core\Request;
-use Aylam\Core\Response;
+use Emberlyn\Config\Database;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
 
 /**
  * Fixed-window rate limiter backed by MySQL.

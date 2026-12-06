@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Models;
+namespace Emberlyn\Models;
 
-use Aylam\Config\Database;
+use Emberlyn\Config\Database;
 
 /**
  * Phase 9 — Event bus log (audit + analytics input).

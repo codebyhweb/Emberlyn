@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Services\MetricsAggregationService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Services\MetricsAggregationService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 13 — Growth & executive analytics (admin).

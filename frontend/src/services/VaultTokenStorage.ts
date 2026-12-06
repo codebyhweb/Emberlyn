@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const VAULT_TOKEN_KEY = '@aylam/vault_token';
-const VAULT_EXPIRES_KEY = '@aylam/vault_token_expires';
+const VAULT_TOKEN_KEY = '@emberlyn/vault_token';
+const VAULT_EXPIRES_KEY = '@emberlyn/vault_token_expires';
 
 /**
  * Stores the short-lived vault unlock token (scope=vault) so the app can

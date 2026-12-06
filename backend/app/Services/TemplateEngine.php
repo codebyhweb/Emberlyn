@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
 /**
  * Renders notification templates with {placeholder} variables.
@@ -55,7 +55,7 @@ final class TemplateEngine
             'streak_milestone' => 'Streak milestone',
             'checkin_reminder' => 'Daily check-in',
             'memory_reminder' => 'Capture a moment',
-            default => 'Aylam',
+            default => 'Emberlyn',
         };
     }
 }

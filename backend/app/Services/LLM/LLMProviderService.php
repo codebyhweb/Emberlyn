@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services\LLM;
+namespace Emberlyn\Services\LLM;
 
 /**
  * Factory that resolves the configured LLM provider.

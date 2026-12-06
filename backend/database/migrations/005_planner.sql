@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 5 migration: Shared Planner, Tasks, Goals & Life
+-- Emberlyn — Phase 5 migration: Shared Planner, Tasks, Goals & Life
 -- Run against an existing Phase 4 database:
---   mysql -u root -p aylam < backend/database/migrations/005_planner.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/005_planner.sql
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS tasks (

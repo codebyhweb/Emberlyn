@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 8 migration: Vault (Private Secure Storage)
+-- Emberlyn — Phase 8 migration: Vault (Private Secure Storage)
 -- Run against an existing Phase 7 database:
---   mysql -u root -p aylam < backend/database/migrations/008_vault.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/008_vault.sql
 -- ============================================================
 
 -- Per-user vault PIN hash (bcrypt). Biometrics are NEVER stored server-side.

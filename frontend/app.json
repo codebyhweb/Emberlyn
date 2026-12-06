@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Aylam",
-    "slug": "aylam",
+    "name": "Emberlyn",
+    "slug": "emberlyn",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B1220",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.aylam.app"
+      "bundleIdentifier": "com.emberlyn.example"
     },
     "android": {
-      "package": "com.aylam.app"
+      "package": "com.emberlyn.example"
     },
     "web": {
       "bundler": "metro"

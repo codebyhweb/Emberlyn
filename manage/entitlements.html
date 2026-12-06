@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Entitlements — Aylam Admin</title>
+  <title>Entitlements — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -83,12 +83,12 @@
       return {
         coupleId: '', features: null, overrides: [], overrideValue: {}, error: null,
         async init() {
-          await AylamAdmin.boot('entitlements');
+          await EmberlynAdmin.boot('entitlements');
         },
         async lookup() {
           if (!this.coupleId) return;
           try {
-            const data = await AylamAdmin.api('/admin/entitlements/couple?couple_id=' + this.coupleId);
+            const data = await EmberlynAdmin.api('/admin/entitlements/couple?couple_id=' + this.coupleId);
             this.features = data.features || {};
             this.overrides = data.overrides || [];
             this.overrideValue = {};
@@ -97,20 +97,20 @@
         },
         async update(feature) {
           try {
-            await AylamAdmin.api('/admin/entitlements/update', {
+            await EmberlynAdmin.api('/admin/entitlements/update', {
               method: 'POST',
               body: { couple_id: Number(this.coupleId), feature, granted: this.overrideValue[feature] === '1', reason: 'Admin override' },
             });
-            AylamAdmin.toast('Entitlement updated.');
+            EmberlynAdmin.toast('Entitlement updated.');
             await this.lookup();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async clear(o) {
           try {
-            await AylamAdmin.api('/admin/entitlements/clear', { method: 'DELETE', body: { couple_id: Number(this.coupleId), feature: o.feature } });
-            AylamAdmin.toast('Override cleared.');
+            await EmberlynAdmin.api('/admin/entitlements/clear', { method: 'DELETE', body: { couple_id: Number(this.coupleId), feature: o.feature } });
+            EmberlynAdmin.toast('Override cleared.');
             await this.lookup();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

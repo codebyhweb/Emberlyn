@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\Response;
+use Emberlyn\Core\Response;
 
 /**
  * Vault file storage pipeline.

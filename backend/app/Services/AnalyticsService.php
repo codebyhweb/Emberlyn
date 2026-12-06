@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\AnalyticsDailyMetric;
-use Aylam\Models\AnalyticsEvent;
-use Aylam\Models\Payment;
-use Aylam\Models\Subscription;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\AnalyticsDailyMetric;
+use Emberlyn\Models\AnalyticsEvent;
+use Emberlyn\Models\Payment;
+use Emberlyn\Models\Subscription;
 
 /**
  * Phase 10 — Product analytics engine.

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\JWT;
-use Aylam\Core\Response;
-use Aylam\Models\AdminSession;
-use Aylam\Models\AdminUser;
+use Emberlyn\Core\JWT;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AdminSession;
+use Emberlyn\Models\AdminUser;
 
 /**
  * Phase 11 — Admin authentication: login/logout, password reset, sessions.
@@ -116,7 +116,7 @@ final class AdminAuthService
             'mfa_enabled' => (int) $admin['mfa_enabled'] === 1,
             'roles' => AdminUser::roleNamesFor((int) $admin['id']),
             'permissions' => PermissionService::keysFor((int) $admin['id']),
-            'last_login_at' => $admin['last_login_at'] !== null ? \Aylam\Models\Goal::toIso($admin['last_login_at']) : null,
+            'last_login_at' => $admin['last_login_at'] !== null ? \Emberlyn\Models\Goal::toIso($admin['last_login_at']) : null,
         ];
     }
 

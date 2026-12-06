@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AIUsageLog;
-use Aylam\Models\QueueJob;
-use Aylam\Models\SystemLog;
-use Aylam\Models\SystemMetric;
+use Emberlyn\Models\AIUsageLog;
+use Emberlyn\Models\QueueJob;
+use Emberlyn\Models\SystemLog;
+use Emberlyn\Models\SystemMetric;
 
 /**
  * Phase 15 — System health intelligence engine.
@@ -83,7 +83,7 @@ final class HealthScoreService
     private static function aiLatency(): float
     {
         $threshold = (int) config('monitoring.alert_thresholds.ai_latency_ms', 30000);
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             'SELECT COALESCE(AVG(response_time), 0) FROM ai_usage_logs WHERE created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
         );
         $stmt->execute();

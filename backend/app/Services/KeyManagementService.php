@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\VaultKey;
+use Emberlyn\Models\VaultKey;
 
 /**
  * Per-couple master key lifecycle.
@@ -59,7 +59,7 @@ final class KeyManagementService
     public static function wrap(string $masterKey): string
     {
         $kek = self::kek();
-        $result = EncryptionService::encrypt($masterKey, $kek, 'aylam:vault:master-key');
+        $result = EncryptionService::encrypt($masterKey, $kek, 'emberlyn:vault:master-key');
         return base64_encode(hex2bin($result['iv']) . hex2bin($result['tag']) . base64_decode($result['ciphertext']));
     }
 
@@ -80,7 +80,7 @@ final class KeyManagementService
         $iv = bin2hex(substr($blob, 0, $ivBytes));
         $tag = bin2hex(substr($blob, $ivBytes, $tagBytes));
         $ciphertext = base64_encode(substr($blob, $ivBytes + $tagBytes));
-        return EncryptionService::decrypt($ciphertext, self::kek(), $iv, $tag, 'aylam:vault:master-key');
+        return EncryptionService::decrypt($ciphertext, self::kek(), $iv, $tag, 'emberlyn:vault:master-key');
     }
 
     /**

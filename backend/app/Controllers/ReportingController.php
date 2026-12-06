@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AnalyticsReport;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\ReportingService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AnalyticsReport;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\ReportingService;
 
 /**
  * Phase 13 — Reporting engine (admin): list, generate, download.

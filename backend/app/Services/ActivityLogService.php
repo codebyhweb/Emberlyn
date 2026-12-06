@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AdminActivityLog;
+use Emberlyn\Models\AdminActivityLog;
 
 /**
  * Phase 11 — Admin activity audit trail.

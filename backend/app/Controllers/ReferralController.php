@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\Referral;
-use Aylam\Services\ReferralService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Referral;
+use Emberlyn\Services\ReferralService;
 
 /**
  * Phase 10 — Referral growth loop.
@@ -38,7 +38,7 @@ final class ReferralController
         if ($code === '') {
             Response::error('Referral code is required.', 'VALIDATION_ERROR', 422);
         }
-        $referrer = \Aylam\Models\User::findByReferralCode($code);
+        $referrer = \Emberlyn\Models\User::findByReferralCode($code);
         if ($referrer === null) {
             Response::error('Referral code not found.', 'REFERRAL_INVALID', 404);
         }

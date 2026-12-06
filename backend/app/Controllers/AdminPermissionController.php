@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AdminPermission;
-use Aylam\Models\AdminRole;
-use Aylam\Models\AdminUser;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AdminPermission;
+use Emberlyn\Models\AdminRole;
+use Emberlyn\Models\AdminUser;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 11 — Permission management & role/user assignment.
@@ -89,7 +89,7 @@ final class AdminPermissionController
         $roleIds = $request->input('role_ids');
         $roleIds = is_array($roleIds) ? array_map('intval', $roleIds) : [];
 
-        $db = \Aylam\Config\Database::connection();
+        $db = \Emberlyn\Config\Database::connection();
         $db->prepare('DELETE FROM admin_user_roles WHERE admin_id = :admin_id')->execute(['admin_id' => $adminId]);
         $stmt = $db->prepare('INSERT IGNORE INTO admin_user_roles (admin_id, role_id) VALUES (:admin_id, :role_id)');
         foreach (array_unique($roleIds) as $roleId) {

@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 12 migration: User, Couple, Moderation & Support
+-- Emberlyn — Phase 12 migration: User, Couple, Moderation & Support
 -- Run against an existing Phase 11 database:
---   mysql -u root -p aylam < backend/database/migrations/012_operations.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/012_operations.sql
 -- ============================================================
 
 -- Extend users: verification + soft-delete.

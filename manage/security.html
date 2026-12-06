@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Security Center — Aylam Admin</title>
+  <title>Security Center — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -50,7 +50,7 @@
               </td>
               <td class="px-4 py-3 text-xs" x-text="e.admin_email || '—'"></td>
               <td class="px-4 py-3 font-mono text-xs" x-text="e.ip_address || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(e.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(e.created_at)"></td>
             </tr>
           </template>
           <template x-if="events.length === 0">
@@ -66,14 +66,14 @@
       return {
         events: [], severity: 'all',
         async init() {
-          await AylamAdmin.boot('security');
+          await EmberlynAdmin.boot('security');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/security/events?severity=' + this.severity + '&limit=100');
+            const data = await EmberlynAdmin.api('/admin/security/events?severity=' + this.severity + '&limit=100');
             this.events = data.events || [];
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

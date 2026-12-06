@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fraud — Aylam Admin</title>
+  <title>Fraud — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -65,7 +65,7 @@
               <td class="px-4 py-3">
                 <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-slate-700/60 text-slate-300" x-text="e.status"></span>
               </td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(e.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(e.created_at)"></td>
               <td class="px-4 py-3">
                 <select @change="setStatus(e, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-1 py-1">
                   <option value="" disabled selected>—</option>
@@ -89,7 +89,7 @@
       return {
         items: [], dash: { open: 0, high: 0, critical: 0 }, status: '', severity: '', error: null,
         async init() {
-          await AylamAdmin.boot('fraud');
+          await EmberlynAdmin.boot('fraud');
           await this.load();
         },
         async load() {
@@ -97,17 +97,17 @@
             const params = new URLSearchParams();
             if (this.status) params.set('status', this.status);
             if (this.severity) params.set('severity', this.severity);
-            const data = await AylamAdmin.api('/admin/fraud?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/fraud?' + params.toString());
             this.items = data.events.items || [];
             this.dash = data.dashboard || { open: 0, high: 0, critical: 0 };
           } catch (e) { this.error = e.message; }
         },
         async setStatus(e, status) {
           try {
-            await AylamAdmin.api('/admin/fraud/' + e.id + '/status', { method: 'PUT', body: { status } });
-            AylamAdmin.toast('Fraud event updated.');
+            await EmberlynAdmin.api('/admin/fraud/' + e.id + '/status', { method: 'PUT', body: { status } });
+            EmberlynAdmin.toast('Fraud event updated.');
             await this.load();
-          } catch (err) { AylamAdmin.toast(err.message, 'error'); }
+          } catch (err) { EmberlynAdmin.toast(err.message, 'error'); }
         },
       };
     }

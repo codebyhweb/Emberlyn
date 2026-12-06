@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AdminSecurityEvent;
-use Aylam\Models\AdminSession;
-use Aylam\Models\AdminUser;
+use Emberlyn\Models\AdminSecurityEvent;
+use Emberlyn\Models\AdminSession;
+use Emberlyn\Models\AdminUser;
 
 /**
  * Phase 11 — Security monitoring: events, alerts, dashboard metrics.

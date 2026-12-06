@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\VaultItem;
-use Aylam\Services\AccessControlService;
-use Aylam\Services\AuditLogService;
-use Aylam\Services\EncryptionService;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\KeyManagementService;
-use Aylam\Services\VaultStorageService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\VaultItem;
+use Emberlyn\Services\AccessControlService;
+use Emberlyn\Services\AuditLogService;
+use Emberlyn\Services\EncryptionService;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\KeyManagementService;
+use Emberlyn\Services\VaultStorageService;
 
 /**
  * Phase 8 — Secure vault download/thumbnail streaming.

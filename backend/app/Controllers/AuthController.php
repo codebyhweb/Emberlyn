@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\JWT;
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\Session as SessionModel;
-use Aylam\Models\Space;
-use Aylam\Models\User;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\RateLimiter;
-use Aylam\Services\ReferralService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\JWT;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Session as SessionModel;
+use Emberlyn\Models\Space;
+use Emberlyn\Models\User;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\RateLimiter;
+use Emberlyn\Services\ReferralService;
+use Emberlyn\Services\Validator;
 
 final class AuthController
 {
@@ -197,7 +197,7 @@ final class AuthController
      */
     private function spaceMembers(int $spaceId): array
     {
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             'SELECT user_id FROM space_members WHERE space_id = :space_id ORDER BY id ASC'
         );
         $stmt->execute(['space_id' => $spaceId]);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — Aylam Admin</title>
+  <title>Dashboard — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -55,7 +55,7 @@
                 <span class="text-sm text-slate-200" x-text="a.admin_name || a.admin_email || 'system'"></span>
                 <span class="text-sm text-slate-500" x-text="' · ' + a.action"></span>
               </div>
-              <div class="text-xs text-slate-500" x-text="AylamAdmin.timeAgo(a.created_at)"></div>
+              <div class="text-xs text-slate-500" x-text="EmberlynAdmin.timeAgo(a.created_at)"></div>
             </div>
           </template>
         </div>
@@ -68,15 +68,15 @@
       return {
         admin: null, canSecurity: false, stats: {}, activity: [], loading: false,
         async init() {
-          this.admin = await AylamAdmin.boot('dashboard');
-          this.canSecurity = AylamAdmin.can('security.view');
+          this.admin = await EmberlynAdmin.boot('dashboard');
+          this.canSecurity = EmberlynAdmin.can('security.view');
           if (this.canSecurity) {
             this.loading = true;
             try {
-              this.stats = await AylamAdmin.api('/admin/security/dashboard');
-            } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+              this.stats = await EmberlynAdmin.api('/admin/security/dashboard');
+            } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
             try {
-              const act = await AylamAdmin.api('/admin/activity?limit=20');
+              const act = await EmberlynAdmin.api('/admin/activity?limit=20');
               this.activity = act.items || [];
             } catch (e) { /* view-only role */ }
             this.loading = false;

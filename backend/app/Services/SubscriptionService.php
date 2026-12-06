@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\Subscription;
-use Aylam\Models\SubscriptionPlan;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Models\SubscriptionPlan;
 
 /**
  * Phase 10 — Subscription lifecycle + entitlements.
@@ -51,7 +51,7 @@ final class SubscriptionService
         $amount = $period === 'yearly' ? $plan['yearly_price'] : $plan['monthly_price'];
         $reference = PaymentService::reference($provider);
 
-        $payment = \Aylam\Models\Payment::create(
+        $payment = \Emberlyn\Models\Payment::create(
             (int) $subscription['id'],
             (float) $amount,
             (string) config('monetization.currency', 'USD'),

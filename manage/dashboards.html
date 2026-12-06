@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Custom Dashboards — Aylam Admin</title>
+  <title>Custom Dashboards — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -95,7 +95,7 @@
                 <div x-show="widgetsData[w.id] && widgetsData[w.id].kind === 'kpi'" class="text-3xl font-bold text-emerald-400"
                      x-text="fmtData(widgetsData[w.id]?.value)"></div>
                 <div x-show="widgetsData[w.id] && widgetsData[w.id].kind === 'line'"
-                     x-html="AylamAdmin.lineChart(widgetsData[w.id].labels, widgetsData[w.id].values)"></div>
+                     x-html="EmberlynAdmin.lineChart(widgetsData[w.id].labels, widgetsData[w.id].values)"></div>
                 <div x-show="widgetsData[w.id] && widgetsData[w.id].kind === 'table'"
                      class="text-xs text-slate-500" x-text="'Metric: ' + w.metric + ' (no series yet — try dau/mrr)'"></div>
               </div>
@@ -116,69 +116,69 @@
         createOpen: false, newName: '', newType: 'custom',
         addWidgetOpen: false, wType: 'kpi', wMetric: 'dau', wTitle: '', wDays: '30',
         async init() {
-          await AylamAdmin.boot('dashboards');
+          await EmberlynAdmin.boot('dashboards');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/dashboards');
+            const data = await EmberlynAdmin.api('/admin/dashboards');
             this.list = data.dashboards || [];
           } catch (e) { this.error = e.message; }
         },
         async create() {
           try {
-            await AylamAdmin.api('/admin/dashboards/create', { method: 'POST', body: { name: this.newName, type: this.newType } });
+            await EmberlynAdmin.api('/admin/dashboards/create', { method: 'POST', body: { name: this.newName, type: this.newType } });
             this.newName = ''; this.createOpen = false;
-            AylamAdmin.toast('Dashboard created.');
+            EmberlynAdmin.toast('Dashboard created.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async open(id) {
           try {
-            this.current = await AylamAdmin.api('/admin/dashboards/' + id);
+            this.current = await EmberlynAdmin.api('/admin/dashboards/' + id);
             this.widgetsData = {};
             await this.loadWidgetData();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         close() { this.current = null; this.addWidgetOpen = false; },
         async addWidget() {
           try {
-            await AylamAdmin.api('/admin/dashboards/widget', {
+            await EmberlynAdmin.api('/admin/dashboards/widget', {
               method: 'POST',
               body: { dashboard_id: this.current.id, widget_type: this.wType, metric: this.wMetric, title: this.wTitle || this.wMetric, params: { days: Number(this.wDays) } },
             });
             this.addWidgetOpen = false;
-            AylamAdmin.toast('Widget added.');
+            EmberlynAdmin.toast('Widget added.');
             await this.open(this.current.id);
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async removeWidget(w) {
           try {
-            await AylamAdmin.api('/admin/dashboards/widget/' + w.id, { method: 'DELETE' });
-            AylamAdmin.toast('Widget removed.');
+            await EmberlynAdmin.api('/admin/dashboards/widget/' + w.id, { method: 'DELETE' });
+            EmberlynAdmin.toast('Widget removed.');
             await this.open(this.current.id);
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async remove(dash) {
           if (!confirm('Delete dashboard "' + dash.dashboard_name + '"?')) return;
           try {
-            await AylamAdmin.api('/admin/dashboards/delete', { method: 'DELETE', body: { id: dash.id } });
-            AylamAdmin.toast('Dashboard deleted.');
+            await EmberlynAdmin.api('/admin/dashboards/delete', { method: 'DELETE', body: { id: dash.id } });
+            EmberlynAdmin.toast('Dashboard deleted.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async loadWidgetData() {
           if (!this.current) return;
           for (const w of this.current.widgets) {
             try {
-              const data = await AylamAdmin.api('/admin/dashboards/' + this.current.id + '/widget-data?widget_id=' + w.id);
+              const data = await EmberlynAdmin.api('/admin/dashboards/' + this.current.id + '/widget-data?widget_id=' + w.id);
               this.widgetsData[w.id] = data.data;
             } catch (e) { /* widget stays empty */ }
           }
         },
         fmtData(v) {
           if (v == null) return '—';
-          return typeof v === 'number' ? AylamAdmin.fmt(v) : v;
+          return typeof v === 'number' ? EmberlynAdmin.fmt(v) : v;
         },
       };
     }

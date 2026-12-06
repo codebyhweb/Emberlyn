@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Models;
+namespace Emberlyn\Models;
 
-use Aylam\Config\Database;
+use Emberlyn\Config\Database;
 
 /**
  * JWT session tracking. Enables per-token revocation (logout) without

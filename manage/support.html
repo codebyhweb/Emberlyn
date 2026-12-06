@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Support — Aylam Admin</title>
+  <title>Support — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -97,7 +97,7 @@
                 <div class="flex" :class="m.sender_type === 'admin' ? 'justify-end' : 'justify-start'">
                   <div class="max-w-[80%] rounded-lg px-4 py-2.5 text-sm"
                        :class="m.sender_type === 'admin' ? 'bg-emerald-600/20 text-emerald-200' : 'bg-slate-800 text-slate-300'">
-                    <div class="text-xs text-slate-500 mb-1" x-text="(m.sender_type === 'admin' ? 'Support' : 'User') + ' · ' + (m.sender_email || '') + ' · ' + AylamAdmin.timeAgo(m.created_at)"></div>
+                    <div class="text-xs text-slate-500 mb-1" x-text="(m.sender_type === 'admin' ? 'Support' : 'User') + ' · ' + (m.sender_email || '') + ' · ' + EmberlynAdmin.timeAgo(m.created_at)"></div>
                     <div x-text="m.message"></div>
                   </div>
                 </div>
@@ -125,7 +125,7 @@
         items: [], total: 0, status: '', category: '', page: 1, limit: 50, error: null,
         selectedId: null, ticket: null, messages: [], reply: '',
         async init() {
-          await AylamAdmin.boot('support');
+          await EmberlynAdmin.boot('support');
           await this.load();
         },
         async load() {
@@ -133,7 +133,7 @@
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.status) params.set('status', this.status);
             if (this.category) params.set('category', this.category);
-            const data = await AylamAdmin.api('/admin/tickets?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/tickets?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
             if (this.selectedId && !this.items.some((t) => t.id === this.selectedId)) {
@@ -144,36 +144,36 @@
         async select(id) {
           this.selectedId = id;
           try {
-            const data = await AylamAdmin.api('/admin/tickets/' + id);
+            const data = await EmberlynAdmin.api('/admin/tickets/' + id);
             this.ticket = data.ticket;
             this.messages = data.messages || [];
             this.reply = '';
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async sendReply() {
           if (!this.reply.trim()) return;
           try {
-            await AylamAdmin.api('/admin/tickets/respond', { method: 'POST', body: { ticket_id: this.ticket.id, message: this.reply } });
+            await EmberlynAdmin.api('/admin/tickets/respond', { method: 'POST', body: { ticket_id: this.ticket.id, message: this.reply } });
             this.reply = '';
-            AylamAdmin.toast('Reply sent.');
+            EmberlynAdmin.toast('Reply sent.');
             await this.select(this.ticket.id);
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async updateStatus(status) {
           try {
-            await AylamAdmin.api('/admin/tickets/update-status', { method: 'PUT', body: { ticket_id: this.ticket.id, status } });
+            await EmberlynAdmin.api('/admin/tickets/update-status', { method: 'PUT', body: { ticket_id: this.ticket.id, status } });
             this.ticket.status = status;
-            AylamAdmin.toast('Status → ' + status);
+            EmberlynAdmin.toast('Status → ' + status);
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async updatePriority(priority) {
           try {
-            await AylamAdmin.api('/admin/tickets/update-status', { method: 'PUT', body: { ticket_id: this.ticket.id, priority } });
+            await EmberlynAdmin.api('/admin/tickets/update-status', { method: 'PUT', body: { ticket_id: this.ticket.id, priority } });
             this.ticket.priority = priority;
-            AylamAdmin.toast('Priority → ' + priority);
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+            EmberlynAdmin.toast('Priority → ' + priority);
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

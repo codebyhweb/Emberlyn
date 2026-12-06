@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\ChatEvent;
-use Aylam\Models\ChatThread;
-use Aylam\Models\Message;
-use Aylam\Models\Pair;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\MediaUploader;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\ChatEvent;
+use Emberlyn\Models\ChatThread;
+use Emberlyn\Models\Message;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\MediaUploader;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 2 — Real-time chat (polling-first, WebSocket-ready).

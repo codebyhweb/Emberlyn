@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\Moment;
-use Aylam\Models\MomentCollection;
-use Aylam\Models\MomentComment;
-use Aylam\Models\MomentMedia;
-use Aylam\Models\MomentReaction;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\MomentCollection;
+use Emberlyn\Models\MomentComment;
+use Emberlyn\Models\MomentMedia;
+use Emberlyn\Models\MomentReaction;
 
 /**
  * Turns raw moment rows into API payloads, batch-loading media, reactions,

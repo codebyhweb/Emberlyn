@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Moment;
-use Aylam\Models\MomentCollection;
-use Aylam\Models\MomentComment;
-use Aylam\Models\MomentMedia;
-use Aylam\Models\MomentReaction;
-use Aylam\Models\Pair;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\MediaProcessor;
-use Aylam\Services\MediaUploader;
-use Aylam\Services\MomentPresenter;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\MomentCollection;
+use Emberlyn\Models\MomentComment;
+use Emberlyn\Models\MomentMedia;
+use Emberlyn\Models\MomentReaction;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\MediaProcessor;
+use Emberlyn\Services\MediaUploader;
+use Emberlyn\Services\MomentPresenter;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 3 — Moments & Memory Timeline.

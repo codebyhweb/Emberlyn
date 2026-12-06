@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\Incident;
-use Aylam\Models\SystemLog;
+use Emberlyn\Models\Incident;
+use Emberlyn\Models\SystemLog;
 
 /**
  * Phase 15 — Incident management (detection → alert → assign → resolve).
@@ -63,10 +63,10 @@ final class IncidentService
         return [
             'open' => Incident::countOpen(),
             'by_severity' => [
-                'SEV1' => (int) \Aylam\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV1' AND status NOT IN ('resolved','closed')")->fetchColumn(),
-                'SEV2' => (int) \Aylam\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV2' AND status NOT IN ('resolved','closed')")->fetchColumn(),
-                'SEV3' => (int) \Aylam\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV3' AND status NOT IN ('resolved','closed')")->fetchColumn(),
-                'SEV4' => (int) \Aylam\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV4' AND status NOT IN ('resolved','closed')")->fetchColumn(),
+                'SEV1' => (int) \Emberlyn\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV1' AND status NOT IN ('resolved','closed')")->fetchColumn(),
+                'SEV2' => (int) \Emberlyn\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV2' AND status NOT IN ('resolved','closed')")->fetchColumn(),
+                'SEV3' => (int) \Emberlyn\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV3' AND status NOT IN ('resolved','closed')")->fetchColumn(),
+                'SEV4' => (int) \Emberlyn\Config\Database::connection()->query("SELECT COUNT(*) FROM incidents WHERE severity='SEV4' AND status NOT IN ('resolved','closed')")->fetchColumn(),
             ],
         ];
     }

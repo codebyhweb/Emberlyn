@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AIUsageLog;
-use Aylam\Models\SystemLog;
+use Emberlyn\Models\AIUsageLog;
+use Emberlyn\Models\SystemLog;
 
 /**
  * Phase 15 — AI operations: usage, cost governance, model switching,
@@ -45,7 +45,7 @@ final class AIOpsService
             'status' => $status,
         ]);
         if ($userId !== null && $coupleId !== null) {
-            \Aylam\Services\AIUsageService::record($coupleId, $model, $feature, $tokens, $responseTimeMs);
+            \Emberlyn\Services\AIUsageService::record($coupleId, $model, $feature, $tokens, $responseTimeMs);
         }
     }
 
@@ -135,7 +135,7 @@ final class AIOpsService
         if ($errors >= $threshold * 3) {
             return true;
         }
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             "SELECT COUNT(*) FROM ai_usage_logs WHERE model_name = :model AND status IN ('error','timeout') AND created_at >= :since"
         );
         $stmt->execute(['model' => $model, 'since' => $since]);
@@ -164,7 +164,7 @@ final class AIOpsService
             return true;
         }
         $today = date('Y-m-d');
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             'SELECT COUNT(*) FROM ai_usage_logs
              WHERE feature = :feature AND couple_id = :couple_id AND created_at BETWEEN :from AND :to'
         );

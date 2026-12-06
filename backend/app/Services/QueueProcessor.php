@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\NotificationQueue;
-use Aylam\Models\Pair;
-use Aylam\Models\ScheduledReminder;
+use Emberlyn\Models\NotificationQueue;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\ScheduledReminder;
 
 /**
  * Background queue processor.

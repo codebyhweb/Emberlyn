@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 7 migration: AI Assistant & Relationship Intelligence
+-- Emberlyn — Phase 7 migration: AI Assistant & Relationship Intelligence
 -- Run against an existing Phase 6 database:
---   mysql -u root -p aylam < backend/database/migrations/007_ai.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/007_ai.sql
 -- ============================================================
 
 -- Extend gamification counters for AI interactions.

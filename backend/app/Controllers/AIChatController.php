@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AIConversation;
-use Aylam\Models\AIMessage;
-use Aylam\Models\Pair;
-use Aylam\Models\User;
-use Aylam\Services\AISafetyService;
-use Aylam\Services\AIUsageService;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\ContextService;
-use Aylam\Services\FeatureGate;
-use Aylam\Services\GamificationService;
-use Aylam\Services\LLM\LLMProviderService;
-use Aylam\Services\ModelRouterService;
-use Aylam\Services\PromptBuilderService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AIConversation;
+use Emberlyn\Models\AIMessage;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\User;
+use Emberlyn\Services\AISafetyService;
+use Emberlyn\Services\AIUsageService;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\ContextService;
+use Emberlyn\Services\FeatureGate;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\LLM\LLMProviderService;
+use Emberlyn\Services\ModelRouterService;
+use Emberlyn\Services\PromptBuilderService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 7 — AI chat platform.

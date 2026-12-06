@@ -50,7 +50,7 @@ export const typography = {
   sansExtraBold: 'PlusJakartaSans_800ExtraBold',
 };
 
-// Design-system aliases matching the new Aylam UI mock.
+// Design-system aliases matching the new Emberlyn UI mock.
 export const brand = {
   gradient: ['#10B981', '#059669'] as const,
   gradientSoft: ['#34D399', '#0D9488'] as const,

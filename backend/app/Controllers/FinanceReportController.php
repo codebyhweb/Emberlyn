@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\BillPayment;
-use Aylam\Models\Budget;
-use Aylam\Models\Expense;
-use Aylam\Models\FinanceReport;
-use Aylam\Models\Pair;
-use Aylam\Models\SavingsContribution;
-use Aylam\Models\SavingsGoal;
-use Aylam\Services\FinanceInsightService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\BillPayment;
+use Emberlyn\Models\Budget;
+use Emberlyn\Models\Expense;
+use Emberlyn\Models\FinanceReport;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\SavingsContribution;
+use Emberlyn\Models\SavingsGoal;
+use Emberlyn\Services\FinanceInsightService;
 
 /**
  * Phase 6 — Weekly/monthly/yearly finance reports (generated + cached).
@@ -116,7 +116,7 @@ final class FinanceReportController
 
     private function billsPaidCount(int $pairId, string $from, string $to): int
     {
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             'SELECT COUNT(*) FROM bill_payments WHERE payment_date BETWEEN :from AND :to AND bill_id IN
              (SELECT id FROM bills WHERE pair_id = :pair_id)'
         );

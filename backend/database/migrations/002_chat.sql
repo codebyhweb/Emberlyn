@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 2 migration: Chat system
+-- Emberlyn — Phase 2 migration: Chat system
 -- Run against an existing Phase 1 database:
---   mysql -u root -p aylam < backend/database/migrations/002_chat.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/002_chat.sql
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS chat_threads (

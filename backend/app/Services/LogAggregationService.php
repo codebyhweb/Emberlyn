@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\SystemLog;
+use Emberlyn\Models\SystemLog;
 
 /**
  * Phase 15 — Central log aggregation: write, search, filter, trace by

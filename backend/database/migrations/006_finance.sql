@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 6 migration: Couple Finance & Shared Money
+-- Emberlyn — Phase 6 migration: Couple Finance & Shared Money
 -- Run against an existing Phase 5 database:
---   mysql -u root -p aylam < backend/database/migrations/006_finance.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/006_finance.sql
 -- ============================================================
 
 -- Extend gamification counters for finance.

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AdminSession;
+use Emberlyn\Models\AdminSession;
 
 /**
  * Phase 11 — Admin session validation & fingerprinting.

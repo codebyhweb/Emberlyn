@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Payments — Aylam Admin</title>
+  <title>Payments — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -63,7 +63,7 @@
                       :class="p.status === 'completed' ? 'bg-emerald-500/15 text-emerald-400' : p.status === 'failed' ? 'bg-red-500/15 text-red-400' : p.status === 'refunded' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-700/60 text-slate-300'"
                       x-text="p.status"></span>
               </td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(p.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(p.created_at)"></td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <template x-if="p.status === 'completed'">
                   <a :href="'refunds.html?payment_id=' + p.id" class="text-xs text-amber-400 hover:underline">Refund</a>
@@ -94,7 +94,7 @@
       return {
         items: [], total: 0, status: '', provider: '', ref: '', page: 1, limit: 50, error: null,
         async init() {
-          await AylamAdmin.boot('payments');
+          await EmberlynAdmin.boot('payments');
           await this.load();
         },
         async load() {
@@ -102,7 +102,7 @@
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.status) params.set('status', this.status);
             if (this.provider) params.set('provider', this.provider);
-            const data = await AylamAdmin.api('/admin/payments?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/payments?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
@@ -110,10 +110,10 @@
         async verify() {
           if (!this.ref.trim()) return;
           try {
-            const data = await AylamAdmin.api('/admin/payments/verify', { method: 'POST', body: { reference: this.ref } });
-            AylamAdmin.toast('Payment verified.');
+            const data = await EmberlynAdmin.api('/admin/payments/verify', { method: 'POST', body: { reference: this.ref } });
+            EmberlynAdmin.toast('Payment verified.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

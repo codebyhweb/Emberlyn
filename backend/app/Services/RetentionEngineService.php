@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\AnalyticsCohort;
-use Aylam\Models\AnalyticsRetention;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\AnalyticsCohort;
+use Emberlyn\Models\AnalyticsRetention;
 
 /**
  * Phase 13 — Retention engine.

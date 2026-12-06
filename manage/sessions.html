@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sessions — Aylam Admin</title>
+  <title>Sessions — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -38,7 +38,7 @@
               <td class="px-4 py-3" x-text="s.email || 'you'"></td>
               <td class="px-4 py-3" x-text="s.device || (s.user_agent ? 'browser' : '—')"></td>
               <td class="px-4 py-3 font-mono text-xs" x-text="s.ip_address || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(s.last_activity)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(s.last_activity)"></td>
               <td class="px-4 py-3">
                 <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
                       :class="s.revoked ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'"
@@ -64,12 +64,12 @@
       return {
         list: [], showAll: false, error: null,
         async init() {
-          await AylamAdmin.boot('sessions');
+          await EmberlynAdmin.boot('sessions');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/sessions' + (this.showAll ? '?all=1' : ''));
+            const data = await EmberlynAdmin.api('/admin/sessions' + (this.showAll ? '?all=1' : ''));
             this.list = data.sessions || [];
           } catch (e) {
             this.error = e.message;
@@ -79,10 +79,10 @@
         async revoke(s) {
           if (!confirm('Terminate this session?')) return;
           try {
-            await AylamAdmin.api('/admin/sessions/' + s.id, { method: 'DELETE' });
-            AylamAdmin.toast('Session terminated.');
+            await EmberlynAdmin.api('/admin/sessions/' + s.id, { method: 'DELETE' });
+            EmberlynAdmin.toast('Session terminated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

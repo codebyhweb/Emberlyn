@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\Entitlement;
-use Aylam\Models\Subscription;
-use Aylam\Models\SubscriptionPlan;
+use Emberlyn\Models\Entitlement;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Models\SubscriptionPlan;
 
 /**
  * Phase 14 — Feature entitlement system.

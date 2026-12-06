@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\Pair;
-use Aylam\Models\User;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\User;
 
 /**
  * Phase 12 — Couple administration: search, profiles, lifecycle actions.

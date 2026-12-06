@@ -42,3 +42,7 @@ error_log*
 Thumbs.db
 .idea/
 .vscode/
+
+# User uploads
+backend/storage/chat/
+backend/storage/moments/

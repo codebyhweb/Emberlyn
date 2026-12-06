@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services\LLM;
+namespace Emberlyn\Services\LLM;
 
 /**
- * Provider-agnostic contract for the Aylam Intelligence Engine.
+ * Provider-agnostic contract for the Emberlyn Intelligence Engine.
  *
  * The app talks only to this interface (via LLMProviderService). Swapping
  * providers — DeepSeek today; OpenAI, Anthropic, Gemini, Mistral or a local

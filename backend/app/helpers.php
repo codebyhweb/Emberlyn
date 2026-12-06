@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Global helpers and bootstrap for the Aylam API.
+ * Global helpers and bootstrap for the Emberlyn API.
  * Loaded by public/index.php before anything else.
  */
 
@@ -105,7 +105,7 @@ if (!function_exists('abort')) {
      */
     function abort(int $status, string $message, string $code = 'ERROR'): never
     {
-        \Aylam\Core\Response::json([
+        \Emberlyn\Core\Response::json([
             'status' => 'error',
             'message' => $message,
             'code' => $code,
@@ -114,11 +114,11 @@ if (!function_exists('abort')) {
 }
 
 /*
- * PSR-4 style autoloader for the Aylam namespace.
- * Maps Aylam\Foo\Bar to app/Foo/Bar.php
+ * PSR-4 style autoloader for the Emberlyn namespace.
+ * Maps Emberlyn\Foo\Bar to app/Foo/Bar.php
  */
 spl_autoload_register(static function (string $class): void {
-    $prefix = 'Aylam\\';
+    $prefix = 'Emberlyn\\';
     if (!str_starts_with($class, $prefix)) {
         return;
     }

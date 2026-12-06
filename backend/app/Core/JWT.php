@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Core;
+namespace Emberlyn\Core;
 
 /**
  * Minimal, dependency-free HS256 JSON Web Token implementation.

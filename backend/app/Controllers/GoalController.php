@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Goal;
-use Aylam\Models\GoalMilestone;
-use Aylam\Models\Pair;
-use Aylam\Services\GamificationService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Goal;
+use Emberlyn\Models\GoalMilestone;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 5 — Couple goals with milestones and progress tracking.

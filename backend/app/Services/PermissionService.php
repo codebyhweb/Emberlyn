@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Core\Response;
-use Aylam\Models\AdminUser;
+use Emberlyn\Config\Database;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AdminUser;
 
 /**
  * Phase 11 — Permission engine (RBAC).

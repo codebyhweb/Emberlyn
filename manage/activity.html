@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Audit Logs — Aylam Admin</title>
+  <title>Audit Logs — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -37,7 +37,7 @@
               <td class="px-4 py-3"><span class="font-mono text-xs" x-text="a.action"></span></td>
               <td class="px-4 py-3 text-xs" x-text="(a.target_type || '—') + (a.target_id ? ' #' + a.target_id : '')"></td>
               <td class="px-4 py-3 font-mono text-xs" x-text="a.ip_address || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(a.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(a.created_at)"></td>
             </tr>
           </template>
           <template x-if="items.length === 0">
@@ -60,15 +60,15 @@
       return {
         items: [], total: 0, page: 0, action: '',
         async init() {
-          await AylamAdmin.boot('activity');
+          await EmberlynAdmin.boot('activity');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/activity?limit=50&offset=' + this.page * 50 + (this.action ? '&action=' + encodeURIComponent(this.action) : ''));
+            const data = await EmberlynAdmin.api('/admin/activity?limit=50&offset=' + this.page * 50 + (this.action ? '&action=' + encodeURIComponent(this.action) : ''));
             this.items = data.items || [];
             this.total = data.total || 0;
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

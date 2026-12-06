@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\SupportTicket;
-use Aylam\Models\SupportTicketMessage;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\SupportService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\SupportTicket;
+use Emberlyn\Models\SupportTicketMessage;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\SupportService;
 
 /**
  * Phase 12 — Support tickets console (admin side).

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\DeviceToken;
+use Emberlyn\Models\DeviceToken;
 
 /**
  * FCM push delivery (legacy HTTP API, server-key auth).
@@ -44,7 +44,7 @@ final class PushService
                 'body' => $message,
                 'sound' => 'default',
             ],
-            'data' => array_merge($payload ?? [], ['t' => 'aylam_notification']),
+            'data' => array_merge($payload ?? [], ['t' => 'emberlyn_notification']),
             'priority' => 'high',
         ];
 

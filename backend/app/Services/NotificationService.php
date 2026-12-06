@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\DeviceToken;
-use Aylam\Models\Notification;
-use Aylam\Models\NotificationPreference;
-use Aylam\Models\NotificationQueue;
+use Emberlyn\Models\DeviceToken;
+use Emberlyn\Models\Notification;
+use Emberlyn\Models\NotificationPreference;
+use Emberlyn\Models\NotificationQueue;
 
 /**
  * Creates and delivers notifications.
@@ -66,7 +66,7 @@ final class NotificationService
         $limit = (int) config('engagement.max_per_user_per_day', 30);
         $from = date('Y-m-d 00:00:00');
         $to = date('Y-m-d 23:59:59');
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             'SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND created_at BETWEEN :from AND :to'
         );
         $stmt->execute(['user_id' => $userId, 'from' => $from, 'to' => $to]);

@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 9 migration: Notifications & Engagement Engine
+-- Emberlyn — Phase 9 migration: Notifications & Engagement Engine
 -- Run against an existing Phase 8 database:
---   mysql -u root -p aylam < backend/database/migrations/009_notifications.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/009_notifications.sql
 -- ============================================================
 
 -- In-app notifications (per user, couple-scoped).

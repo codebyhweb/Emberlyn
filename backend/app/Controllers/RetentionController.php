@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\CohortAnalysisService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\RetentionEngineService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\CohortAnalysisService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\RetentionEngineService;
 
 /**
  * Phase 13 — Retention & cohort analytics (admin).
@@ -49,7 +49,7 @@ final class RetentionController
         $maxDays = (int) $request->input('max_days', (int) config('analytics.retention_days', 90));
 
         if ($cohortId > 0) {
-            $cohort = \Aylam\Models\AnalyticsCohort::findById($cohortId);
+            $cohort = \Emberlyn\Models\AnalyticsCohort::findById($cohortId);
             if ($cohort === null) {
                 Response::error('Cohort not found.', 'NOT_FOUND', 404);
             }

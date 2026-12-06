@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User Analytics — Aylam Admin</title>
+  <title>User Analytics — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -26,22 +26,22 @@
         <div class="grid grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Total users</div>
-            <div class="text-2xl font-bold text-white mt-1" x-text="AylamAdmin.fmt(d.total_users)"></div>
+            <div class="text-2xl font-bold text-white mt-1" x-text="EmberlynAdmin.fmt(d.total_users)"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">DAU (avg)</div>
-            <div class="text-2xl font-bold text-emerald-400 mt-1" x-text="AylamAdmin.fmt(average(Object.values(d.active_series)))"></div>
+            <div class="text-2xl font-bold text-emerald-400 mt-1" x-text="EmberlynAdmin.fmt(average(Object.values(d.active_series)))"></div>
           </div>
         </div>
 
         <div class="grid md:grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">User growth</div>
-            <div x-html="AylamAdmin.lineChart(Object.keys(d.growth_series), Object.values(d.growth_series), { color: '#0ea5e9', fill: '#0ea5e9' })"></div>
+            <div x-html="EmberlynAdmin.lineChart(Object.keys(d.growth_series), Object.values(d.growth_series), { color: '#0ea5e9', fill: '#0ea5e9' })"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Daily active users</div>
-            <div x-html="AylamAdmin.lineChart(Object.keys(d.active_series), Object.values(d.active_series))"></div>
+            <div x-html="EmberlynAdmin.lineChart(Object.keys(d.active_series), Object.values(d.active_series))"></div>
           </div>
         </div>
 
@@ -49,10 +49,10 @@
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">OS breakdown</div>
             <div class="flex items-center gap-6">
-              <div class="w-36" x-html="AylamAdmin.pieChart(d.os.map(x => x.label), d.os.map(x => x.total), { colors: ['#0ea5e9', '#22c55e', '#f59e0b', '#8b5cf6', '#64748b'] })"></div>
+              <div class="w-36" x-html="EmberlynAdmin.pieChart(d.os.map(x => x.label), d.os.map(x => x.total), { colors: ['#0ea5e9', '#22c55e', '#f59e0b', '#8b5cf6', '#64748b'] })"></div>
               <div class="space-y-1 text-xs text-slate-400">
                 <template x-for="x in d.os" :key="x.label">
-                  <div class="flex justify-between gap-6"><span x-text="x.label"></span><span class="text-white" x-text="AylamAdmin.fmt(x.total)"></span></div>
+                  <div class="flex justify-between gap-6"><span x-text="x.label"></span><span class="text-white" x-text="EmberlynAdmin.fmt(x.total)"></span></div>
                 </template>
               </div>
             </div>
@@ -60,10 +60,10 @@
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Devices</div>
             <div class="flex items-center gap-6">
-              <div class="w-36" x-html="AylamAdmin.pieChart(d.devices.map(x => x.label), d.devices.map(x => x.total))"></div>
+              <div class="w-36" x-html="EmberlynAdmin.pieChart(d.devices.map(x => x.label), d.devices.map(x => x.total))"></div>
               <div class="space-y-1 text-xs text-slate-400">
                 <template x-for="x in d.devices" :key="x.label">
-                  <div class="flex justify-between gap-6"><span x-text="x.label"></span><span class="text-white" x-text="AylamAdmin.fmt(x.total)"></span></div>
+                  <div class="flex justify-between gap-6"><span x-text="x.label"></span><span class="text-white" x-text="EmberlynAdmin.fmt(x.total)"></span></div>
                 </template>
               </div>
             </div>
@@ -73,11 +73,11 @@
         <div class="grid md:grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Version adoption</div>
-            <div x-html="AylamAdmin.barChart(d.versions.map(x => x.label), d.versions.map(x => x.total), { color: '#14b8a6' })"></div>
+            <div x-html="EmberlynAdmin.barChart(d.versions.map(x => x.label), d.versions.map(x => x.total), { color: '#14b8a6' })"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-sm font-semibold text-slate-300 mb-3">Geographic distribution</div>
-            <div x-html="AylamAdmin.barChart(d.geographic.map(x => x.label), d.geographic.map(x => x.total), { color: '#f59e0b' })"></div>
+            <div x-html="EmberlynAdmin.barChart(d.geographic.map(x => x.label), d.geographic.map(x => x.total), { color: '#f59e0b' })"></div>
           </div>
         </div>
       </div>
@@ -95,12 +95,12 @@
         from: new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10),
         to: new Date().toISOString().slice(0, 10),
         async init() {
-          await AylamAdmin.boot('user-analytics');
+          await EmberlynAdmin.boot('user-analytics');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/analytics/users?from=' + this.from + '&to=' + this.to);
+            this.d = await EmberlynAdmin.api('/admin/analytics/users?from=' + this.from + '&to=' + this.to);
           } catch (e) { this.error = e.message; }
         },
       };

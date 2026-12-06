@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 
-interface AylamLogoMarkProps {
+interface EmberlynLogoMarkProps {
   /** Container width/height in px. The circles are 2/3 of this, like the brand sheet. */
   size?: number;
   /** Soft emerald/teal glow behind the mark (default true). */
@@ -10,12 +10,12 @@ interface AylamLogoMarkProps {
 }
 
 /**
- * The official Aylam brand mark — two circles, gently overlapping.
+ * The official Emberlyn brand mark — two circles, gently overlapping.
  * Each is a person; the brighter lens where they meet is "the moment
  * between us". Emerald #10B981 meets Teal Glow #2DD4BF with a screen
  * blend so the overlap glows brighter, wrapped in an emerald glow.
  */
-export default function AylamLogoMark({ size = 96, glow = true, style }: AylamLogoMarkProps) {
+export default function EmberlynLogoMark({ size = 96, glow = true, style }: EmberlynLogoMarkProps) {
   const circle = Math.round(size * (2 / 3));
   const top = Math.round((size - circle) / 2);
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ============================================================
-# Aylam — daily backup: MySQL + media + vault (encrypted at rest)
-# Run nightly via cron:  0 2 * * * /srv/aylam/deploy/backup.sh
+# Emberlyn — daily backup: MySQL + media + vault (encrypted at rest)
+# Run nightly via cron:  0 2 * * * /srv/emberlyn/deploy/backup.sh
 # Restore with deploy/restore.sh.
 # ============================================================
 set -euo pipefail
 
-BACKUP_ROOT="${BACKUP_ROOT:-/srv/aylam/backups}"
-APP_ROOT="${APP_ROOT:-/srv/aylam}"
+BACKUP_ROOT="${BACKUP_ROOT:-/srv/emberlyn/backups}"
+APP_ROOT="${APP_ROOT:-/srv/emberlyn}"
 DB_HOST="${DB_HOST:-127.0.0.1}"
-DB_NAME="${DB_NAME:-aylam}"
+DB_NAME="${DB_NAME:-emberlyn}"
 DB_USER="${DB_USER:-root}"
 DATE="$(date +%F_%H%M%S)"
 DEST="$BACKUP_ROOT/$DATE"
@@ -17,13 +17,13 @@ KEEP_DAYS="${KEEP_DAYS:-30}"
 
 mkdir -p "$DEST"
 
-echo "== [$DATE] Starting Aylam backup =="
+echo "== [$DATE] Starting Emberlyn backup =="
 
 # 1) MySQL dump (schema + data), gzipped.
 echo "-> Dumping MySQL database '$DB_NAME'..."
 mysqldump -h "$DB_HOST" -u "$DB_USER" \
     --single-transaction --routines --triggers "$DB_NAME" \
-    | gzip > "$DEST/aylam.sql.gz"
+    | gzip > "$DEST/emberlyn.sql.gz"
 
 # 2) Media + planner attachments (chat/moments/planner/finance receipts).
 echo "-> Archiving media storage..."

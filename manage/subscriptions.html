@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subscriptions — Aylam Admin</title>
+  <title>Subscriptions — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -127,36 +127,36 @@
         createOpen: false, form: { couple_id: '', plan_code: 'premium', period: 'monthly' },
         editOpen: null, editStatus: 'active', editPlan: '', editCycle: '',
         async init() {
-          await AylamAdmin.boot('subscriptions');
+          await EmberlynAdmin.boot('subscriptions');
           await this.load();
         },
         async load() {
           try {
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.status) params.set('status', this.status);
-            const data = await AylamAdmin.api('/admin/subscriptions?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/subscriptions?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
         },
         async create() {
           try {
-            await AylamAdmin.api('/admin/subscriptions/create', { method: 'POST', body: this.form });
+            await EmberlynAdmin.api('/admin/subscriptions/create', { method: 'POST', body: this.form });
             this.createOpen = false;
-            AylamAdmin.toast('Subscription created.');
+            EmberlynAdmin.toast('Subscription created.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async update(s) {
           try {
-            await AylamAdmin.api('/admin/subscriptions/update', {
+            await EmberlynAdmin.api('/admin/subscriptions/update', {
               method: 'PUT',
               body: { id: s.id, status: this.editStatus, plan_code: this.editPlan || undefined, cycle: this.editCycle || undefined },
             });
             this.editOpen = null;
-            AylamAdmin.toast('Subscription updated.');
+            EmberlynAdmin.toast('Subscription updated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\Payment;
-use Aylam\Models\Subscription;
+use Emberlyn\Models\Payment;
+use Emberlyn\Models\Subscription;
 
 /**
  * Phase 10 — Payment provider abstraction.
@@ -44,7 +44,7 @@ final class PaymentService
         $reference = self::reference($provider);
         $currency = (string) config('monetization.currency', 'USD');
 
-        \Aylam\Models\Payment::create($subscriptionId, $amount, $currency, $provider, $reference, 'pending');
+        \Emberlyn\Models\Payment::create($subscriptionId, $amount, $currency, $provider, $reference, 'pending');
 
         // Mock provider: complete immediately (dev/demo). Real providers
         // return a checkout URL / IAP payload and await a webhook.

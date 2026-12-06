@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\EngagementEventLog;
-use Aylam\Models\NotificationRule;
+use Emberlyn\Models\EngagementEventLog;
+use Emberlyn\Models\NotificationRule;
 
 /**
- * The Aylam Engagement Engine's event bus.
+ * The Emberlyn Engagement Engine's event bus.
  *
  *   Module Action → EventDispatcher::dispatch() → Rule Engine → Queue → Delivery
  *

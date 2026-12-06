@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\QueueJob;
-use Aylam\Models\SystemLog;
+use Emberlyn\Models\QueueJob;
+use Emberlyn\Models\SystemLog;
 
 /**
  * Phase 15 — Queue & worker management: monitor queues, retry jobs,
@@ -35,7 +35,7 @@ final class QueueService
 
     public static function retryFailed(string $queue = '', int $adminId = 0): int
     {
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             "SELECT id FROM queue_jobs WHERE status = 'failed'" . ($queue !== '' ? ' AND queue = :queue' : '') . ' LIMIT 500'
         );
         $bind = $queue !== '' ? ['queue' => $queue] : [];
@@ -65,7 +65,7 @@ final class QueueService
     public static function workerHealth(): array
     {
         $summary = self::summary();
-        $db = \Aylam\Config\Database::connection();
+        $db = \Emberlyn\Config\Database::connection();
         $processed24h = (int) $db->query(
             "SELECT COUNT(*) FROM queue_jobs WHERE status IN ('succeeded','failed') AND processed_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)"
         )->fetchColumn();

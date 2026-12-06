@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Couples — Aylam Admin</title>
+  <title>Couples — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -56,7 +56,7 @@
                       x-text="c.status"></span>
               </td>
               <td class="px-4 py-3" x-text="c.admin_suspended ? '⛔' : '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(c.paired_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(c.paired_at)"></td>
               <td class="px-4 py-3 text-right">
                 <a :href="'couple.html?id=' + c.id" class="text-xs text-emerald-400 hover:underline">Open</a>
               </td>
@@ -85,7 +85,7 @@
       return {
         items: [], total: 0, q: '', status: '', suspended: false, page: 1, limit: 50, error: null,
         async init() {
-          await AylamAdmin.boot('couples');
+          await EmberlynAdmin.boot('couples');
           await this.load();
         },
         async load() {
@@ -94,7 +94,7 @@
             if (this.q) params.set('q', this.q);
             if (this.status) params.set('status', this.status);
             if (this.suspended) params.set('suspended', '1');
-            const data = await AylamAdmin.api('/admin/couples?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/couples?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }

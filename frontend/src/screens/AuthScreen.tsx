@@ -73,7 +73,7 @@ export default function AuthScreen({ mode, onBack, onSwitchMode }: AuthScreenPro
       dispatch(
         showToast({
           type: 'success',
-          message: isLogin ? 'Welcome back to Aylam' : 'Your space is ready',
+          message: isLogin ? 'Welcome back to Emberlyn' : 'Your space is ready',
         }),
       );
     } catch {

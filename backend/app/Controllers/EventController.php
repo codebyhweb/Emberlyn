@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\EngagementEventLog;
-use Aylam\Models\Pair;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\RateLimiter;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\EngagementEventLog;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\RateLimiter;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 9 — Event bus: manual trigger (dev/testing) + logs.

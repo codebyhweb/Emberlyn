@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Incidents — Aylam Admin</title>
+  <title>Incidents — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -80,7 +80,7 @@
               </td>
               <td class="px-4 py-3 text-white" x-text="i.title"></td>
               <td class="px-4 py-3 text-xs" x-text="i.assigned_email || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(i.started_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(i.started_at)"></td>
               <td class="px-4 py-3">
                 <select @change="advance(i, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-1 py-1">
                   <option value="" disabled selected>—</option>
@@ -106,7 +106,7 @@
         items: [], dash: { open: 0 }, status: '', severity: '', error: null,
         createOpen: false, form: { severity: 'SEV3', title: '', description: '' },
         async init() {
-          await AylamAdmin.boot('incidents');
+          await EmberlynAdmin.boot('incidents');
           await this.load();
         },
         async load() {
@@ -114,25 +114,25 @@
             const params = new URLSearchParams();
             if (this.status) params.set('status', this.status);
             if (this.severity) params.set('severity', this.severity);
-            const data = await AylamAdmin.api('/admin/incidents?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/incidents?' + params.toString());
             this.items = data.items || [];
             this.dash = data.dashboard || { open: 0 };
           } catch (e) { this.error = e.message; }
         },
         async create() {
           try {
-            await AylamAdmin.api('/admin/incidents/create', { method: 'POST', body: this.form });
+            await EmberlynAdmin.api('/admin/incidents/create', { method: 'POST', body: this.form });
             this.createOpen = false;
-            AylamAdmin.toast('Incident created.');
+            EmberlynAdmin.toast('Incident created.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async advance(i, status) {
           try {
-            await AylamAdmin.api('/admin/incidents/update', { method: 'PUT', body: { id: i.id, status } });
-            AylamAdmin.toast('Incident → ' + status);
+            await EmberlynAdmin.api('/admin/incidents/update', { method: 'PUT', body: { id: i.id, status } });
+            EmberlynAdmin.toast('Incident → ' + status);
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

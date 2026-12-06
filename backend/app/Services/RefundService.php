@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\BillingEvent;
-use Aylam\Models\Payment;
-use Aylam\Models\Refund;
-use Aylam\Models\RevenueLedger;
+use Emberlyn\Models\BillingEvent;
+use Emberlyn\Models\Payment;
+use Emberlyn\Models\Refund;
+use Emberlyn\Models\RevenueLedger;
 
 /**
  * Phase 14 — Refund workflow: create, approve, process.
@@ -87,13 +87,13 @@ final class RefundService
         RevenueLedger::record('refund', -1 * (float) $refund['amount'], $refund['currency'], 'refund', $refundId, 'Refund ' . $refund['reason']);
 
         // Refund the most recent unpaid/paid invoice for the subscription.
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             "SELECT id FROM invoices WHERE subscription_id = :sid AND status IN ('issued','paid') ORDER BY id DESC LIMIT 1"
         );
         $stmt->execute(['sid' => $refund['subscription_id']]);
         $invoiceId = $stmt->fetchColumn();
         if ($invoiceId !== false) {
-            \Aylam\Config\Database::connection()->prepare("UPDATE invoices SET status = 'refunded' WHERE id = :id")
+            \Emberlyn\Config\Database::connection()->prepare("UPDATE invoices SET status = 'refunded' WHERE id = :id")
                 ->execute(['id' => (int) $invoiceId]);
         }
         BillingEvent::record('refund.processed', $refund['subscription_id'], (int) $refund['payment_id'], ['refund_id' => $refundId, 'amount' => $refund['amount']]);

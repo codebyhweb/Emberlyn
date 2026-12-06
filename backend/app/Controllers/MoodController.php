@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Mood;
-use Aylam\Models\Pair;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\MoodCatalog;
-use Aylam\Services\RelationshipScoreService;
-use Aylam\Services\StreakService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Mood;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\MoodCatalog;
+use Emberlyn\Services\RelationshipScoreService;
+use Emberlyn\Services\StreakService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 4 — Mood tracking. Moods are personal but visible to the partner

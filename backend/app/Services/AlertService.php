@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AIUsageLog;
-use Aylam\Models\QueueJob;
-use Aylam\Models\SystemLog;
-use Aylam\Models\SystemMetric;
+use Emberlyn\Models\AIUsageLog;
+use Emberlyn\Models\QueueJob;
+use Emberlyn\Models\SystemLog;
+use Emberlyn\Models\SystemMetric;
 
 /**
  * Phase 15 — Alerting engine: evaluates threshold rules, records alerts as
@@ -136,7 +136,7 @@ final class AlertService
 
     private static function latestAiLatency(): float
     {
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             'SELECT COALESCE(AVG(response_time), 0) FROM ai_usage_logs WHERE created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
         );
         $stmt->execute();
@@ -145,7 +145,7 @@ final class AlertService
 
     private static function paymentErrorCountSince(string $since): int
     {
-        $stmt = \Aylam\Config\Database::connection()->prepare(
+        $stmt = \Emberlyn\Config\Database::connection()->prepare(
             "SELECT COUNT(*) FROM system_logs WHERE log_type = 'payment' AND level = 'error' AND created_at >= :since"
         );
         $stmt->execute(['since' => $since]);

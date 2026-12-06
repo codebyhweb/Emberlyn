@@ -70,5 +70,5 @@ jobs:
         run: |
           echo "Staging deploy hook goes here (rsync / rsync + php-fpm reload)."
           # Example:
-          # rsync -az --delete backend/ deploy@staging:/srv/aylam/backend/
-          # ssh deploy@staging 'cd /srv/aylam && php bin/migrate.php'
+          # rsync -az --delete backend/ deploy@staging:/srv/emberlyn/backend/
+          # ssh deploy@staging 'cd /srv/emberlyn && php bin/migrate.php'

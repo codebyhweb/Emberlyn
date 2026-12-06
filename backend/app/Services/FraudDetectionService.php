@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\FraudEvent;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\FraudEvent;
 
 /**
  * Phase 14 — Fraud detection signals.

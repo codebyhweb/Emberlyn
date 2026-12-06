@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AnalyticsDashboard;
-use Aylam\Models\AnalyticsDashboardWidget;
+use Emberlyn\Models\AnalyticsDashboard;
+use Emberlyn\Models\AnalyticsDashboardWidget;
 
 /**
  * Phase 13 — Custom dashboard builder: dashboards + widgets + widget data.

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Services\RelationshipScoreService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\RelationshipScoreService;
 
 /**
  * Phase 4 — Relationship Pulse (0-100 score + history).

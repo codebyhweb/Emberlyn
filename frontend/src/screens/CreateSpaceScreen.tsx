@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import AylamLogoMark from '../components/AylamLogoMark';
+import EmberlynLogoMark from '../components/EmberlynLogoMark';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createSpace } from '../store/slices/authSlice';
@@ -65,7 +65,7 @@ export default function CreateSpaceScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.markWrap}>
-            <AylamLogoMark size={56} />
+            <EmberlynLogoMark size={56} />
           </View>
 
           <Text style={styles.title}>Create your space</Text>
@@ -80,7 +80,7 @@ export default function CreateSpaceScreen({ navigation }: Props) {
             onChangeText={setSpaceName}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="e.g. Aylam & Sam"
+            placeholder="e.g. Emberlyn & Sam"
             placeholderTextColor="rgba(200, 224, 214, 0.3)"
             autoCapitalize="words"
             autoCorrect={false}

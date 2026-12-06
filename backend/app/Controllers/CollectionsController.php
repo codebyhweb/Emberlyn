@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Moment;
-use Aylam\Models\MomentCollection;
-use Aylam\Models\Pair;
-use Aylam\Services\MomentPresenter;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\MomentCollection;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\MomentPresenter;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 3 — Collections: grouping memories into albums (Trips, Anniversaries…).

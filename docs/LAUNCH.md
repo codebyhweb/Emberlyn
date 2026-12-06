@@ -1,9 +1,9 @@
-# Aylam — Production Launch & Operations Guide
+# Emberlyn — Production Launch & Operations Guide
 
-Brand: **Aylam** · *The moments between us.* · Emerald `#10B981`
+Brand: **Emberlyn** · *The moments between us.* · Emerald `#10B981`
 
 This guide covers deployment, monitoring, backups, app-store launch and the
-scalability roadmap for the 10-phase Aylam platform.
+scalability roadmap for the 10-phase Emberlyn platform.
 
 ---
 
@@ -35,9 +35,9 @@ CDN (images)                        Analytics Snapshot (php bin/snapshot.php)
 
 ### Cron (production)
 ```cron
-* * * * *  php /srv/aylam/backend/bin/worker.php --all
-0 0 * * *  php /srv/aylam/backend/bin/snapshot.php
-0 2 * * *  /srv/aylam/deploy/backup.sh
+* * * * *  php /srv/emberlyn/backend/bin/worker.php --all
+0 0 * * *  php /srv/emberlyn/backend/bin/snapshot.php
+0 2 * * *  /srv/emberlyn/deploy/backup.sh
 ```
 
 ---

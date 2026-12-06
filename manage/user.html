@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User — Aylam Admin</title>
+  <title>User — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -30,7 +30,7 @@
             </div>
           </div>
           <div class="flex flex-col items-end gap-2">
-            <template x-if="AylamAdmin.can('users.delete')">
+            <template x-if="EmberlynAdmin.can('users.delete')">
               <template x-if="u.status !== 'banned'">
                 <button @click="suspend()" class="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Suspend</button>
               </template>
@@ -38,7 +38,7 @@
                 <button @click="reactivate()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Reactivate</button>
               </template>
             </template>
-            <template x-if="AylamAdmin.can('users.edit')">
+            <template x-if="EmberlynAdmin.can('users.edit')">
               <button @click="forceLogout()" class="bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Force logout</button>
               <button @click="resetLink()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Reset link</button>
               <button @click="toggleVerify()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg"
@@ -50,7 +50,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Last login</div>
-            <div class="text-lg font-semibold text-white mt-1" x-text="u.account ? AylamAdmin.timeAgo(u.account.last_login) : '—'"></div>
+            <div class="text-lg font-semibold text-white mt-1" x-text="u.account ? EmberlynAdmin.timeAgo(u.account.last_login) : '—'"></div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Active devices</div>
@@ -63,7 +63,7 @@
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Created</div>
-            <div class="text-sm font-semibold text-white mt-1" x-text="AylamAdmin.timeAgo(u.created_at)"></div>
+            <div class="text-sm font-semibold text-white mt-1" x-text="EmberlynAdmin.timeAgo(u.created_at)"></div>
           </div>
         </div>
 
@@ -92,7 +92,7 @@
                 <div class="bg-slate-800/50 rounded-lg p-3 text-sm">
                   <div class="text-slate-300" x-text="n.note"></div>
                   <div class="text-xs text-slate-500 mt-1">
-                    <span x-text="AylamAdmin.timeAgo(n.created_at)"></span>
+                    <span x-text="EmberlynAdmin.timeAgo(n.created_at)"></span>
                     <span class="text-slate-600"> · </span>
                     <span x-text="n.visibility"></span>
                   </div>
@@ -118,12 +118,12 @@
         u: null, notes: [], error: null, noteOpen: false, noteText: '',
         id: parseInt(new URLSearchParams(location.search).get('id') || '0', 10),
         async init() {
-          await AylamAdmin.boot('users');
+          await EmberlynAdmin.boot('users');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/users/' + this.id);
+            const data = await EmberlynAdmin.api('/admin/users/' + this.id);
             this.u = data;
             this.notes = data.notes || [];
           } catch (e) { this.error = e.message; }
@@ -131,46 +131,46 @@
         async suspend() {
           if (!confirm('Suspend this user and revoke all sessions?')) return;
           try {
-            await AylamAdmin.api('/admin/users/suspend', { method: 'PUT', body: { user_id: this.id } });
-            AylamAdmin.toast('User suspended.');
+            await EmberlynAdmin.api('/admin/users/suspend', { method: 'PUT', body: { user_id: this.id } });
+            EmberlynAdmin.toast('User suspended.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async reactivate() {
           try {
-            await AylamAdmin.api('/admin/users/reactivate', { method: 'PUT', body: { user_id: this.id } });
-            AylamAdmin.toast('User reactivated.');
+            await EmberlynAdmin.api('/admin/users/reactivate', { method: 'PUT', body: { user_id: this.id } });
+            EmberlynAdmin.toast('User reactivated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async forceLogout() {
           if (!confirm('Force logout on all devices?')) return;
           try {
-            await AylamAdmin.api('/admin/users/force-logout', { method: 'POST', body: { user_id: this.id } });
-            AylamAdmin.toast('All sessions revoked.');
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+            await EmberlynAdmin.api('/admin/users/force-logout', { method: 'POST', body: { user_id: this.id } });
+            EmberlynAdmin.toast('All sessions revoked.');
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async resetLink() {
           try {
-            const data = await AylamAdmin.api('/admin/users/reset-link', { method: 'POST', body: { user_id: this.id } });
+            const data = await EmberlynAdmin.api('/admin/users/reset-link', { method: 'POST', body: { user_id: this.id } });
             prompt('Reset token (scope=user_reset):', data.reset_token);
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async toggleVerify() {
           try {
-            await AylamAdmin.api('/admin/users/verify', { method: 'PUT', body: { user_id: this.id } });
-            AylamAdmin.toast('Verification updated.');
+            await EmberlynAdmin.api('/admin/users/verify', { method: 'PUT', body: { user_id: this.id } });
+            EmberlynAdmin.toast('Verification updated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async addNote() {
           if (!this.noteText.trim()) return;
           try {
-            await AylamAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'user', target_id: this.id, note: this.noteText, visibility: 'internal' } });
+            await EmberlynAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'user', target_id: this.id, note: this.noteText, visibility: 'internal' } });
             this.noteText = ''; this.noteOpen = false;
-            AylamAdmin.toast('Note added.');
+            EmberlynAdmin.toast('Note added.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Entitlement;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\EntitlementService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Entitlement;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\EntitlementService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 14 — Feature entitlements (admin).

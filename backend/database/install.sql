@@ -1,5 +1,5 @@
 -- ============================================================
--- Aylam — consolidated full-schema migration (Phases 1-15)
+-- Emberlyn — consolidated full-schema migration (Phases 1-15)
 -- Builds the entire database from scratch. Run once on fresh MySQL 8:
 --   mysql -u root -p  <  backend/database/install.sql
 -- ============================================================
@@ -7,15 +7,15 @@
 -- folded in). Migrations 007-015 are appended in order below.
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 1 schema (MySQL 8.0+)
+-- Emberlyn — Phase 1 schema (MySQL 8.0+)
 -- Core system: users, pairs, pair_requests, sessions, rate_limits
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS aylam
+CREATE DATABASE IF NOT EXISTS emberlyn
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE aylam;
+USE emberlyn;
 
 -- ------------------------------------------------------------
 -- Users
@@ -798,9 +798,9 @@ CREATE TABLE finance_reports (
 -- Applied from: 007_ai.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 7 migration: AI Assistant & Relationship Intelligence
+-- Emberlyn — Phase 7 migration: AI Assistant & Relationship Intelligence
 -- Run against an existing Phase 6 database:
---   mysql -u root -p aylam < backend/database/migrations/007_ai.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/007_ai.sql
 -- ============================================================
 
 -- Extend gamification counters for AI interactions.
@@ -928,9 +928,9 @@ CREATE TABLE IF NOT EXISTS ai_context_store (
 -- Applied from: 008_vault.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 8 migration: Vault (Private Secure Storage)
+-- Emberlyn — Phase 8 migration: Vault (Private Secure Storage)
 -- Run against an existing Phase 7 database:
---   mysql -u root -p aylam < backend/database/migrations/008_vault.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/008_vault.sql
 -- ============================================================
 
 -- Per-user vault PIN hash (bcrypt). Biometrics are NEVER stored server-side.
@@ -1025,9 +1025,9 @@ CREATE TABLE IF NOT EXISTS vault_access_logs (
 -- Applied from: 009_notifications.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 9 migration: Notifications & Engagement Engine
+-- Emberlyn — Phase 9 migration: Notifications & Engagement Engine
 -- Run against an existing Phase 8 database:
---   mysql -u root -p aylam < backend/database/migrations/009_notifications.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/009_notifications.sql
 -- ============================================================
 
 -- In-app notifications (per user, couple-scoped).
@@ -1204,9 +1204,9 @@ INSERT INTO notification_rules (uuid, event_type, condition_json, action_type, t
 -- Applied from: 010_analytics.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 10 migration: Analytics, Monetization & Launch
+-- Emberlyn — Phase 10 migration: Analytics, Monetization & Launch
 -- Run against an existing Phase 9 database:
---   mysql -u root -p aylam < backend/database/migrations/010_analytics.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/010_analytics.sql
 -- ============================================================
 
 -- Roles (user/admin) + unique referral code per user.
@@ -1347,11 +1347,11 @@ INSERT INTO subscription_plans (uuid, name, code, monthly_price, yearly_price, f
 -- Applied from: 011_admin.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 11 migration: Admin Core, Auth & Role Management
+-- Emberlyn — Phase 11 migration: Admin Core, Auth & Role Management
 -- Run against an existing Phase 10 database:
---   mysql -u root -p aylam < backend/database/migrations/011_admin.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/011_admin.sql
 -- Then bootstrap a super admin:
---   php backend/bin/admin.php --create-user --name "First Admin" --email admin@aylam.app --password <strong>
+--   php backend/bin/admin.php --create-user --name "First Admin" --email admin@emberlyn.example --password <strong>
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS admin_users (
@@ -1572,9 +1572,9 @@ WHERE r.role_name = 'read_only_analyst'
 -- Applied from: 012_operations.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 12 migration: User, Couple, Moderation & Support
+-- Emberlyn — Phase 12 migration: User, Couple, Moderation & Support
 -- Run against an existing Phase 11 database:
---   mysql -u root -p aylam < backend/database/migrations/012_operations.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/012_operations.sql
 -- ============================================================
 
 -- Extend users: verification + soft-delete.
@@ -1714,9 +1714,9 @@ CREATE TABLE IF NOT EXISTS admin_notes (
 -- Applied from: 013_analytics_bi.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 13 migration: Analytics, BI & Growth Intelligence
+-- Emberlyn — Phase 13 migration: Analytics, BI & Growth Intelligence
 -- Run against an existing Phase 12 database:
---   mysql -u root -p aylam < backend/database/migrations/013_analytics_bi.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/013_analytics_bi.sql
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -1879,9 +1879,9 @@ WHERE r.role_name IN ('platform_admin', 'finance_manager', 'marketing_manager', 
 -- Applied from: 014_finance_billing.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 14 migration: Finance, Billing & Monetization
+-- Emberlyn — Phase 14 migration: Finance, Billing & Monetization
 -- Run against an existing Phase 13 database:
---   mysql -u root -p aylam < backend/database/migrations/014_finance_billing.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/014_finance_billing.sql
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -2084,9 +2084,9 @@ WHERE r.role_name IN ('platform_admin', 'finance_manager')
 -- Applied from: 015_ai_ops.sql
 -- ============================================================
 -- ============================================================
--- Aylam — Phase 15 migration: AI Ops & Platform Control Center
+-- Emberlyn — Phase 15 migration: AI Ops & Platform Control Center
 -- Run against an existing Phase 14 database:
---   mysql -u root -p aylam < backend/database/migrations/015_ai_ops.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/015_ai_ops.sql
 -- ============================================================
 
 -- ------------------------------------------------------------

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\AIUsageLog;
-use Aylam\Models\NotificationQueue;
-use Aylam\Models\QueueJob;
-use Aylam\Models\SystemLog;
-use Aylam\Models\SystemMetric;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\AIUsageLog;
+use Emberlyn\Models\NotificationQueue;
+use Emberlyn\Models\QueueJob;
+use Emberlyn\Models\SystemLog;
+use Emberlyn\Models\SystemMetric;
 
 /**
  * Phase 15 — System monitoring: collects application, DB, queue and AI

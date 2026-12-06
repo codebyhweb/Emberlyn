@@ -21,7 +21,7 @@ interface BottomNavProps {
 }
 
 /**
- * The custom bottom menu from the Aylam design — rendered on each main
+ * The custom bottom menu from the Emberlyn design — rendered on each main
  * tab screen. The React Navigation tab bar is hidden.
  */
 export default function BottomNav({ active, onNavigate }: BottomNavProps) {

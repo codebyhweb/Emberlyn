@@ -1,4 +1,4 @@
-# Aylam — “The moments between us.”
+# Emberlyn — “The moments between us.”
 
 A production-grade **private couple ecosystem** app.
 
@@ -377,7 +377,7 @@ sequenceDiagram
 
 ## 6. Moments & Memory Timeline (Phase 3)
 
-The emotional heart of Aylam — a private, couple-only memory platform.
+The emotional heart of Emberlyn — a private, couple-only memory platform.
 
 ### Views & queries
 
@@ -551,16 +551,16 @@ The flagship layer — a **provider-agnostic** intelligence engine, powered toda
 **DeepSeek's API** (OpenAI-compatible) with a routing layer that can adopt OpenAI,
 Anthropic, Gemini, Mistral or a local model later without refactoring.
 
-### Aylam Intelligence Engine (AIE)
+### Emberlyn Intelligence Engine (AIE)
 
 ```
 React Native app
    │
    ▼
-Core PHP API (Aylam\Controllers\AI*)
+Core PHP API (Emberlyn\Controllers\AI*)
    │
    ▼
-Aylam Intelligence Engine
+Emberlyn Intelligence Engine
    ├─ ModelRouterService   → picks the best model per task
    ├─ LLMProviderService   → provider factory (deepseek today)
    ├─ PromptBuilderService → system prompt + context + history + request
@@ -691,7 +691,7 @@ Thumbnails are **also encrypted** (zero plaintext at rest) and streamed via
 
 ## 12. Notifications & Engagement Engine (Phase 9)
 
-The retention backbone — an event-driven **Aylam Engagement Engine (AEE)**
+The retention backbone — an event-driven **Emberlyn Engagement Engine (AEE)**
 that listens to every module, triggers notifications and powers habit loops.
 
 ### Architecture
@@ -782,7 +782,7 @@ user search + suspend, AI/vault/finance monitoring, admin audit log.
 
 ## 14. Admin Platform — Core, Auth & RBAC (Phase 11)
 
-The secure foundation of the web-based Aylam Administration Platform.
+The secure foundation of the web-based Emberlyn Administration Platform.
 
 ### Architecture
 
@@ -820,7 +820,7 @@ Shared `assets/admin.js` handles auth guard, permission-aware nav, and the API c
 **Bootstrap a super admin:**
 
 ```bash
-php backend/bin/admin.php --create-user --name "First Admin" --email admin@aylam.app --password <strong>
+php backend/bin/admin.php --create-user --name "First Admin" --email admin@emberlyn.example --password <strong>
 ```
 
 Serve the panel from `manage/` (e.g. `php -S 0.0.0.0:8090 -t manage`); it calls the
@@ -1207,7 +1207,7 @@ Entitlements (`entitlements.html`).
 
 ## 18. AI Operations & Platform Control Center (Phase 15)
 
-The final layer — the "brain and nervous system" of Aylam. A unified control
+The final layer — the "brain and nervous system" of Emberlyn. A unified control
 plane (think Datadog + AWS Control Tower + an AI ops dashboard) for observing,
 governing and operating the entire platform.
 

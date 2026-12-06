@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\DeviceToken;
-use Aylam\Models\Notification;
-use Aylam\Models\NotificationPreference;
-use Aylam\Models\Pair;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\DeviceToken;
+use Emberlyn\Models\Notification;
+use Emberlyn\Models\NotificationPreference;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 9 — In-app notifications, device tokens and preferences.

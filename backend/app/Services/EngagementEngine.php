@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\ChatThread;
-use Aylam\Models\CoupleStat;
-use Aylam\Models\EngagementStreak;
-use Aylam\Models\Message;
-use Aylam\Models\Moment;
-use Aylam\Models\Mood;
-use Aylam\Models\Pair;
-use Aylam\Models\Task;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\ChatThread;
+use Emberlyn\Models\CoupleStat;
+use Emberlyn\Models\EngagementStreak;
+use Emberlyn\Models\Message;
+use Emberlyn\Models\Moment;
+use Emberlyn\Models\Mood;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Task;
 
 /**
- * The Aylam Engagement Engine — behavioral logic, streaks and nudges.
+ * The Emberlyn Engagement Engine — behavioral logic, streaks and nudges.
  *
  * Streaks are recomputed from real activity (not guesses), stored in
  * engagement_streaks, and milestones award XP + a celebratory notification.

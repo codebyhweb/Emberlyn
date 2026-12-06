@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 10 migration: Analytics, Monetization & Launch
+-- Emberlyn — Phase 10 migration: Analytics, Monetization & Launch
 -- Run against an existing Phase 9 database:
---   mysql -u root -p aylam < backend/database/migrations/010_analytics.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/010_analytics.sql
 -- ============================================================
 
 -- Roles (user/admin) + unique referral code per user.

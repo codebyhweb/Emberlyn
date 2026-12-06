@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Couple — Aylam Admin</title>
+  <title>Couple — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -36,7 +36,7 @@
             </div>
           </div>
           <div class="flex flex-col items-end gap-2">
-            <template x-if="AylamAdmin.can('couples.edit')">
+            <template x-if="EmberlynAdmin.can('couples.edit')">
               <template x-if="!c.couple.admin_suspended">
                 <button @click="suspend()" class="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Suspend couple</button>
               </template>
@@ -64,7 +64,7 @@
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 uppercase">Paired</div>
-            <div class="text-sm font-semibold text-white mt-1" x-text="AylamAdmin.timeAgo(c.couple.paired_at)"></div>
+            <div class="text-sm font-semibold text-white mt-1" x-text="EmberlynAdmin.timeAgo(c.couple.paired_at)"></div>
           </div>
         </div>
 
@@ -105,7 +105,7 @@
               <template x-for="n in notes" :key="n.id">
                 <div class="bg-slate-800/50 rounded-lg p-3 text-sm">
                   <div class="text-slate-300" x-text="n.note"></div>
-                  <div class="text-xs text-slate-500 mt-1" x-text="AylamAdmin.timeAgo(n.created_at) + ' · ' + n.visibility"></div>
+                  <div class="text-xs text-slate-500 mt-1" x-text="EmberlynAdmin.timeAgo(n.created_at) + ' · ' + n.visibility"></div>
                 </div>
               </template>
               <template x-if="notes.length === 0"><div class="text-xs text-slate-500">No notes yet.</div></template>
@@ -127,12 +127,12 @@
         c: null, notes: [], error: null, noteOpen: false, noteText: '',
         id: parseInt(new URLSearchParams(location.search).get('id') || '0', 10),
         async init() {
-          await AylamAdmin.boot('couples');
+          await EmberlynAdmin.boot('couples');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/couples/' + this.id);
+            const data = await EmberlynAdmin.api('/admin/couples/' + this.id);
             this.c = data;
             this.notes = data.notes || [];
           } catch (e) { this.error = e.message; }
@@ -140,34 +140,34 @@
         async suspend() {
           const reason = prompt('Reason for suspension (optional):', '') || '';
           try {
-            await AylamAdmin.api('/admin/couples/suspend', { method: 'PUT', body: { pair_id: this.id, reason } });
-            AylamAdmin.toast('Couple suspended.');
+            await EmberlynAdmin.api('/admin/couples/suspend', { method: 'PUT', body: { pair_id: this.id, reason } });
+            EmberlynAdmin.toast('Couple suspended.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async restore() {
           try {
-            await AylamAdmin.api('/admin/couples/restore', { method: 'PUT', body: { pair_id: this.id } });
-            AylamAdmin.toast('Couple restored.');
+            await EmberlynAdmin.api('/admin/couples/restore', { method: 'PUT', body: { pair_id: this.id } });
+            EmberlynAdmin.toast('Couple restored.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async unpair() {
           if (!confirm('End this couple pairing?')) return;
           try {
-            await AylamAdmin.api('/admin/couples/unpair', { method: 'PUT', body: { pair_id: this.id } });
-            AylamAdmin.toast('Couple unpaired.');
+            await EmberlynAdmin.api('/admin/couples/unpair', { method: 'PUT', body: { pair_id: this.id } });
+            EmberlynAdmin.toast('Couple unpaired.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async addNote() {
           if (!this.noteText.trim()) return;
           try {
-            await AylamAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'couple', target_id: this.id, note: this.noteText, visibility: 'internal' } });
+            await EmberlynAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'couple', target_id: this.id, note: this.noteText, visibility: 'internal' } });
             this.noteText = ''; this.noteOpen = false;
-            AylamAdmin.toast('Note added.');
+            EmberlynAdmin.toast('Note added.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

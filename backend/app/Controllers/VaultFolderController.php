@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\VaultFolder;
-use Aylam\Services\AccessControlService;
-use Aylam\Services\GamificationService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\VaultFolder;
+use Emberlyn\Services\AccessControlService;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 8 — Vault folders (albums / hidden archives).

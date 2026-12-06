@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Invoice;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\InvoiceService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Invoice;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\InvoiceService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 14 — Invoices (admin).

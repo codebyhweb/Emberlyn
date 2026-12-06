@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Middleware;
+namespace Emberlyn\Middleware;
 
-use Aylam\Core\JWT;
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\AdminSession;
-use Aylam\Models\AdminUser;
-use Aylam\Services\SecurityMonitoringService;
-use Aylam\Services\SessionService;
+use Emberlyn\Core\JWT;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\AdminSession;
+use Emberlyn\Models\AdminUser;
+use Emberlyn\Services\SecurityMonitoringService;
+use Emberlyn\Services\SessionService;
 
 /**
  * Phase 11 — Admin JWT middleware.

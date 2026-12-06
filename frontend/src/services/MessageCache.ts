@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatMessage } from '../types/chat';
 
-const KEY = '@aylam/chat/messages';
+const KEY = '@emberlyn/chat/messages';
 const MAX_CACHED = 200;
 
 /**

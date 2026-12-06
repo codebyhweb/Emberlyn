@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\AnalyticsDailyMetric;
-use Aylam\Models\AnalyticsPeriodMetric;
-use Aylam\Models\AnalyticsSession;
-use Aylam\Models\Payment;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\AnalyticsDailyMetric;
+use Emberlyn\Models\AnalyticsPeriodMetric;
+use Emberlyn\Models\AnalyticsSession;
+use Emberlyn\Models\Payment;
 
 /**
  * Phase 13 — Metrics aggregation & business intelligence math.

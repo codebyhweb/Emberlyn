@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\VaultAccessLog;
+use Emberlyn\Models\VaultAccessLog;
 
 /**
  * Thin wrapper over the vault audit log for the controller layer.

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\VaultFolder;
-use Aylam\Models\VaultItem;
-use Aylam\Services\AccessControlService;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\AuditLogService;
-use Aylam\Services\FeatureGate;
-use Aylam\Services\GamificationService;
-use Aylam\Services\Validator;
-use Aylam\Services\VaultStorageService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\VaultFolder;
+use Emberlyn\Models\VaultItem;
+use Emberlyn\Services\AccessControlService;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\AuditLogService;
+use Emberlyn\Services\FeatureGate;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\Validator;
+use Emberlyn\Services\VaultStorageService;
 
 /**
  * Phase 8 — Secure vault upload pipeline.

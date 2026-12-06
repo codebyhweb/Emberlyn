@@ -20,7 +20,7 @@ export default function AIHomeScreen({ navigation }: Props) {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>Aylam AI</Text>
+      <Text style={styles.title}>Emberlyn AI</Text>
       <Text style={styles.subtitle}>Your intelligence layer, built around you two.</Text>
 
       {/* Quick assistant actions */}

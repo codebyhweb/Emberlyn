@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Middleware;
+namespace Emberlyn\Middleware;
 
-use Aylam\Core\JWT;
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Session as SessionModel;
-use Aylam\Models\User;
+use Emberlyn\Core\JWT;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Session as SessionModel;
+use Emberlyn\Models\User;
 
 /**
  * Verifies the Bearer JWT, checks the session is not revoked/expired,

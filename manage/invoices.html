@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Invoices — Aylam Admin</title>
+  <title>Invoices — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -58,7 +58,7 @@
               <td class="px-4 py-3 text-xs" x-text="i.period_start + ' → ' + i.period_end"></td>
               <td class="px-4 py-3 text-right">
                 <template x-if="i.pdf_path">
-                  <a :href="AylamAdmin.API_BASE + '/admin/invoices/' + i.id + '/download'" class="text-xs text-emerald-400 hover:underline">PDF</a>
+                  <a :href="EmberlynAdmin.API_BASE + '/admin/invoices/' + i.id + '/download'" class="text-xs text-emerald-400 hover:underline">PDF</a>
                 </template>
               </td>
             </tr>
@@ -86,14 +86,14 @@
       return {
         items: [], total: 0, status: '', subId: '', page: 1, limit: 50, error: null,
         async init() {
-          await AylamAdmin.boot('invoices');
+          await EmberlynAdmin.boot('invoices');
           await this.load();
         },
         async load() {
           try {
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.status) params.set('status', this.status);
-            const data = await AylamAdmin.api('/admin/invoices?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/invoices?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
@@ -101,10 +101,10 @@
         async generate() {
           if (!this.subId) return;
           try {
-            await AylamAdmin.api('/admin/invoices/generate', { method: 'POST', body: { subscription_id: Number(this.subId) } });
-            AylamAdmin.toast('Invoice generated.');
+            await EmberlynAdmin.api('/admin/invoices/generate', { method: 'POST', body: { subscription_id: Number(this.subId) } });
+            EmberlynAdmin.toast('Invoice generated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

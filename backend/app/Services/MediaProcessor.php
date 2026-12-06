@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
 /**
  * Media post-processing: image thumbnails (GD) and video probing (ffmpeg).

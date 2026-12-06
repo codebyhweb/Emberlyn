@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\RelationshipInsight;
-use Aylam\Services\InsightService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\RelationshipInsight;
+use Emberlyn\Services\InsightService;
 
 /**
  * Phase 4 — Data-driven relationship insights.

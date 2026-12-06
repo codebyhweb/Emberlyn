@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AIUsageLog;
-use Aylam\Models\SystemLog;
+use Emberlyn\Models\AIUsageLog;
+use Emberlyn\Models\SystemLog;
 
 /**
  * Phase 15 — AI cost & usage governance.
@@ -51,7 +51,7 @@ final class CostControlService
      */
     public static function breakdown(string $from, string $to): array
     {
-        $db = \Aylam\Config\Database::connection();
+        $db = \Emberlyn\Config\Database::connection();
 
         $byFeature = AIUsageLog::byFeature($from, $to);
         $byModel = AIUsageLog::byModel($from, $to);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moderation — Aylam Admin</title>
+  <title>Moderation — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -65,7 +65,7 @@
                       :class="r.status === 'open' ? 'bg-amber-500/15 text-amber-400' : r.status === 'resolved' || r.status === 'closed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'"
                       x-text="r.status"></span>
               </td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(r.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(r.created_at)"></td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <button @click="act('approve', r.reported_entity_type, r.reported_entity_id)" class="text-xs text-emerald-400 hover:underline mr-2">Approve</button>
                 <button @click="act('remove', r.reported_entity_type, r.reported_entity_id)" class="text-xs text-red-400 hover:underline mr-2">Remove</button>
@@ -101,7 +101,7 @@
                 <span class="text-[10px] uppercase rounded-full px-2 py-0.5 bg-slate-700/60 text-slate-300" x-text="h.action"></span>
               </td>
               <td class="px-4 py-3 text-xs" x-text="h.reason || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(h.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(h.created_at)"></td>
             </tr>
           </template>
           <template x-if="history.length === 0">
@@ -117,7 +117,7 @@
       return {
         reports: [], history: [], openReports: 0, status: 'open', entityType: '', error: null,
         async init() {
-          await AylamAdmin.boot('moderation');
+          await EmberlynAdmin.boot('moderation');
           await this.load();
         },
         async load() {
@@ -125,7 +125,7 @@
             const params = new URLSearchParams();
             if (this.status) params.set('status', this.status);
             if (this.entityType) params.set('entity_type', this.entityType);
-            const data = await AylamAdmin.api('/admin/moderation/queue?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/moderation/queue?' + params.toString());
             this.reports = data.reports || [];
             this.history = data.moderation_history || [];
             this.openReports = data.open_reports || 0;
@@ -135,13 +135,13 @@
           const reason = action === 'remove' || action === 'escalate'
             ? (prompt('Reason for ' + action + ':', '') || '') : '';
           try {
-            await AylamAdmin.api('/admin/moderation/action', {
+            await EmberlynAdmin.api('/admin/moderation/action', {
               method: 'POST',
               body: { entity_type: entityType, entity_id: entityId, action, reason },
             });
-            AylamAdmin.toast('Action recorded: ' + action);
+            EmberlynAdmin.toast('Action recorded: ' + action);
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

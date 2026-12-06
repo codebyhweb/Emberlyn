@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plans — Aylam Admin</title>
+  <title>Plans — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -75,12 +75,12 @@
         plans: [], error: null, createOpen: false,
         form: { name: '', code: '', monthly_price: '', yearly_price: '' }, featuresText: '',
         async init() {
-          await AylamAdmin.boot('plans');
+          await EmberlynAdmin.boot('plans');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/plans');
+            const data = await EmberlynAdmin.api('/admin/plans');
             this.plans = data.plans || [];
           } catch (e) { this.error = e.message; }
         },
@@ -93,18 +93,18 @@
               features: this.featuresText.split(',').map((s) => s.trim()).filter(Boolean),
               is_active: true, sort_order: this.plans.length,
             };
-            await AylamAdmin.api('/admin/plans/create', { method: 'POST', body });
+            await EmberlynAdmin.api('/admin/plans/create', { method: 'POST', body });
             this.createOpen = false;
-            AylamAdmin.toast('Plan created.');
+            EmberlynAdmin.toast('Plan created.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async toggle(p) {
           try {
-            await AylamAdmin.api('/admin/plans/toggle', { method: 'PUT', body: { id: p.id, is_active: !p.is_active } });
-            AylamAdmin.toast('Plan updated.');
+            await EmberlynAdmin.api('/admin/plans/toggle', { method: 'PUT', body: { id: p.id, is_active: !p.is_active } });
+            EmberlynAdmin.toast('Plan updated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

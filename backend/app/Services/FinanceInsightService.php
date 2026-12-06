@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
+use Emberlyn\Config\Database;
 
 /**
  * Generates data-driven finance insights from stored spending/budget/savings data.

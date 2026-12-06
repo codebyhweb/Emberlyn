@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\SavingsContribution;
-use Aylam\Models\SavingsGoal;
-use Aylam\Services\GamificationService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\SavingsContribution;
+use Emberlyn\Models\SavingsGoal;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 6 — Shared savings goals with contribution tracking.

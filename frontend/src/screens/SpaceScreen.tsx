@@ -38,7 +38,7 @@ export default function SpaceScreen({ navigation }: Props) {
       onPress: () => navigation.navigate('Planner'),
     },
     {
-      title: 'Aylam AI', sub: 'Your companion', glyph: 'A',
+      title: 'Emberlyn AI', sub: 'Your companion', glyph: 'A',
       icon: ['#5eead4', '#10b981'], bg: ['rgba(94,234,212,0.12)', 'rgba(255,255,255,0.03)'],
       onPress: () => navigation.navigate('AI'),
     },

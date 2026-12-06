@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\Response;
-use Aylam\Models\BillingEvent;
-use Aylam\Models\Payment;
-use Aylam\Models\RevenueLedger;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\BillingEvent;
+use Emberlyn\Models\Payment;
+use Emberlyn\Models\RevenueLedger;
 
 /**
  * Phase 14 — Payment gateway abstraction + webhook security.
@@ -167,7 +167,7 @@ final class PaymentGatewayService
             CURLOPT_POST => true,
             CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $gateway['secret_key'], 'Content-Type: application/json'],
             CURLOPT_POSTFIELDS => json_encode([
-                'email' => 'couple-' . $coupleId . '@aylam.app',
+                'email' => 'couple-' . $coupleId . '@emberlyn.example',
                 'amount' => (int) round($amount * 100),
                 'currency' => $currency,
                 'reference' => $reference,
@@ -208,8 +208,8 @@ final class PaymentGatewayService
                 'amount' => $amount,
                 'currency' => $currency,
                 'redirect_url' => (string) config('app.url', '') . '/payments/verify?ref=' . $reference,
-                'customer' => ['email' => 'couple-' . $subscriptionId . '@aylam.app'],
-                'customizations' => ['title' => 'Aylam ' . $planCode],
+                'customer' => ['email' => 'couple-' . $subscriptionId . '@emberlyn.example'],
+                'customizations' => ['title' => 'Emberlyn ' . $planCode],
             ]),
             CURLOPT_TIMEOUT => 15,
         ]);
@@ -244,7 +244,7 @@ final class PaymentGatewayService
             CURLOPT_POSTFIELDS => http_build_query([
                 'mode' => 'payment',
                 'line_items[0][price_data][currency]' => strtolower($currency),
-                'line_items[0][price_data][product_data][name]' => 'Aylam ' . $planCode . ' (' . $period . ')',
+                'line_items[0][price_data][product_data][name]' => 'Emberlyn ' . $planCode . ' (' . $period . ')',
                 'line_items[0][price_data][unit_amount]' => (int) round($amount * 100),
                 'line_items[0][quantity]' => 1,
                 'client_reference_id' => $reference,

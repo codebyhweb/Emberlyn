@@ -1,13 +1,13 @@
 -- ============================================================
--- Aylam — Phase 1 schema (MySQL 8.0+)
+-- Emberlyn — Phase 1 schema (MySQL 8.0+)
 -- Core system: users, pairs, pair_requests, sessions, rate_limits
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS aylam
+CREATE DATABASE IF NOT EXISTS emberlyn
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE aylam;
+USE emberlyn;
 
 -- ------------------------------------------------------------
 -- Users

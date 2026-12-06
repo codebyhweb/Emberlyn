@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\BillingEvent;
-use Aylam\Models\PaymentRetry;
-use Aylam\Models\Subscription;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\BillingService;
-use Aylam\Services\FraudDetectionService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\BillingEvent;
+use Emberlyn\Models\PaymentRetry;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\BillingService;
+use Emberlyn\Services\FraudDetectionService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 14 — Billing engine (admin): dashboard, renewal run, retries, events.

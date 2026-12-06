@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\RevenueLedger;
+use Emberlyn\Models\RevenueLedger;
 
 /**
  * Phase 14 — Revenue analytics (financial intelligence feed).

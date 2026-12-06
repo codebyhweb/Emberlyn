@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Users — Aylam Admin</title>
+  <title>Users — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -61,7 +61,7 @@
               <td class="px-4 py-3" x-text="u.is_verified ? '✓' : '—'"></td>
               <td class="px-4 py-3" x-text="u.paired ? '💑' : '—'"></td>
               <td class="px-4 py-3 text-xs" x-text="u.active_sessions"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(u.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(u.created_at)"></td>
               <td class="px-4 py-3 text-right">
                 <a :href="'user.html?id=' + u.id" class="text-xs text-emerald-400 hover:underline">Open</a>
               </td>
@@ -90,7 +90,7 @@
       return {
         items: [], total: 0, q: '', status: '', verified: '', page: 1, limit: 50, error: null,
         async init() {
-          await AylamAdmin.boot('users');
+          await EmberlynAdmin.boot('users');
           await this.load();
         },
         async load() {
@@ -99,7 +99,7 @@
             if (this.q) params.set('q', this.q);
             if (this.status) params.set('status', this.status);
             if (this.verified !== '') params.set('verified', this.verified);
-            const data = await AylamAdmin.api('/admin/users?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/users?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }

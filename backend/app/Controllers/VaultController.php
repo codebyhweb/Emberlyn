@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\VaultFolder;
-use Aylam\Models\VaultItem;
-use Aylam\Services\AccessControlService;
-use Aylam\Services\AuditLogService;
-use Aylam\Services\Validator;
-use Aylam\Services\VaultStorageService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\VaultFolder;
+use Emberlyn\Models\VaultItem;
+use Emberlyn\Services\AccessControlService;
+use Emberlyn\Services\AuditLogService;
+use Emberlyn\Services\Validator;
+use Emberlyn\Services\VaultStorageService;
 
 /**
  * Phase 8 — Vault items: list, metadata, update, delete, audit logs.

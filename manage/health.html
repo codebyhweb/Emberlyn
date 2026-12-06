@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>System Health — Aylam Admin</title>
+  <title>System Health — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -62,12 +62,12 @@
       return {
         d: null, error: null,
         async init() {
-          await AylamAdmin.boot('health');
+          await EmberlynAdmin.boot('health');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/system/health');
+            this.d = await EmberlynAdmin.api('/admin/system/health');
           } catch (e) { this.error = e.message; }
         },
       };

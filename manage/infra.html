@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Infrastructure — Aylam Admin</title>
+  <title>Infrastructure — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -59,12 +59,12 @@
       return {
         d: null, error: null,
         async init() {
-          await AylamAdmin.boot('infra');
+          await EmberlynAdmin.boot('infra');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/system/infrastructure');
+            this.d = await EmberlynAdmin.api('/admin/system/infrastructure');
           } catch (e) { this.error = e.message; }
         },
       };

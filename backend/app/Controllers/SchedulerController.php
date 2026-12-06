@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\ScheduledReminder;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\ScheduledReminder;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 9 — User-scheduled reminders (checkins, memories, bills, anniversaries, custom).

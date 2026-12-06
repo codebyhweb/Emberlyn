@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Services\DashboardService;
-use Aylam\Services\PermissionService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Services\DashboardService;
+use Emberlyn\Services\PermissionService;
 
 /**
  * Phase 13 — Custom dashboard builder (admin).
@@ -21,7 +21,7 @@ final class DashboardController
     {
         PermissionService::requirePermission($request->admin, 'analytics.view');
         Response::success([
-            'dashboards' => \Aylam\Models\AnalyticsDashboard::list(true, (int) $request->admin['id'], (int) $request->input('limit', 100)),
+            'dashboards' => \Emberlyn\Models\AnalyticsDashboard::list(true, (int) $request->admin['id'], (int) $request->input('limit', 100)),
         ]);
     }
 
@@ -113,7 +113,7 @@ final class DashboardController
     {
         PermissionService::requirePermission($request->admin, 'analytics.view');
         $widgetId = (int) $request->input('widget_id');
-        $widget = \Aylam\Models\AnalyticsDashboardWidget::findById($widgetId);
+        $widget = \Emberlyn\Models\AnalyticsDashboardWidget::findById($widgetId);
         if ($widget === null) {
             Response::error('Widget not found.', 'NOT_FOUND', 404);
         }

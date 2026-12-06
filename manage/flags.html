@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Feature Flags — Aylam Admin</title>
+  <title>Feature Flags — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -67,7 +67,7 @@
               <td class="px-4 py-3 text-xs" x-text="f.percentage + '%'"></td>
               <td class="px-4 py-3 text-xs max-w-xs truncate" x-text="f.description || '—'"></td>
               <td class="px-4 py-3 text-xs" x-text="f.updated_by_email || '—'"></td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(f.updated_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(f.updated_at)"></td>
               <td class="px-4 py-3">
                 <button @click="toggle(f)" class="text-xs text-emerald-400 hover:underline"
                         x-text="f.flag_value === 'on' ? 'Disable' : 'Enable'"></button>
@@ -88,36 +88,36 @@
         flags: [], error: null, createOpen: false,
         form: { flag_key: '', value: 'on', scope: 'global', percentage: 100 },
         async init() {
-          await AylamAdmin.boot('flags');
+          await EmberlynAdmin.boot('flags');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/flags');
+            const data = await EmberlynAdmin.api('/admin/flags');
             this.flags = data.flags || [];
           } catch (e) { this.error = e.message; }
         },
         async create() {
           try {
-            await AylamAdmin.api('/admin/flags/update', { method: 'POST', body: this.form });
+            await EmberlynAdmin.api('/admin/flags/update', { method: 'POST', body: this.form });
             this.createOpen = false;
-            AylamAdmin.toast('Flag created.');
+            EmberlynAdmin.toast('Flag created.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async toggle(f) {
           try {
-            await AylamAdmin.api('/admin/flags/update', { method: 'POST', body: { flag_key: f.flag_key, value: f.flag_value === 'on' ? 'off' : 'on', scope: f.scope, percentage: f.percentage } });
-            AylamAdmin.toast('Flag updated.');
+            await EmberlynAdmin.api('/admin/flags/update', { method: 'POST', body: { flag_key: f.flag_key, value: f.flag_value === 'on' ? 'off' : 'on', scope: f.scope, percentage: f.percentage } });
+            EmberlynAdmin.toast('Flag updated.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async seed() {
           try {
-            await AylamAdmin.api('/admin/flags/seed', { method: 'POST' });
-            AylamAdmin.toast('Defaults seeded.');
+            await EmberlynAdmin.api('/admin/flags/seed', { method: 'POST' });
+            EmberlynAdmin.toast('Defaults seeded.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

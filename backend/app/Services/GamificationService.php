@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\CoupleStat;
+use Emberlyn\Models\CoupleStat;
 
 /**
  * Lightweight gamification: XP awards, couple counters and achievement badges.

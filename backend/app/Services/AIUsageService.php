@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AIUsage;
+use Emberlyn\Models\AIUsage;
 
 /**
  * Token + usage management for the AIE.
@@ -59,12 +59,12 @@ final class AIUsageService
 
         // Phase 15 — mirror into the ops/cost log (ai_usage_logs).
         try {
-            \Aylam\Models\AIUsageLog::record([
+            \Emberlyn\Models\AIUsageLog::record([
                 'couple_id' => $pairId,
                 'feature' => in_array($requestType, (array) config('aiops.features', ['chat']), true) ? $requestType : 'chat',
                 'model_name' => $model,
                 'tokens_used' => max(0, $tokens),
-                'cost' => \Aylam\Services\AIOpsService::costForRequest($model, max(0, $tokens)),
+                'cost' => \Emberlyn\Services\AIOpsService::costForRequest($model, max(0, $tokens)),
                 'response_time' => $latencyMs,
                 'status' => 'success',
             ]);

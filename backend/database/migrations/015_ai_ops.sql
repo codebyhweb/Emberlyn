@@ -1,7 +1,7 @@
 -- ============================================================
--- Aylam — Phase 15 migration: AI Ops & Platform Control Center
+-- Emberlyn — Phase 15 migration: AI Ops & Platform Control Center
 -- Run against an existing Phase 14 database:
---   mysql -u root -p aylam < backend/database/migrations/015_ai_ops.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/015_ai_ops.sql
 -- ============================================================
 
 -- ------------------------------------------------------------

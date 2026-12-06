@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Services\LLM\LLMProviderService;
+use Emberlyn\Services\LLM\LLMProviderService;
 
 /**
  * Routes each request to the best model tier.

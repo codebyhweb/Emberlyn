@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Retention — Aylam Admin</title>
+  <title>Retention — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -43,7 +43,7 @@
           <template x-for="c in d.curves.slice(0, 6)" :key="c.cohort_id">
             <div class="mb-4">
               <div class="text-xs text-slate-400 mb-1" x-text="c.cohort_name + ' (' + c.cohort_date + ')'"></div>
-              <div x-html="AylamAdmin.lineChart(Object.keys(c.curve), Object.values(c.curve).map(v => +(v * 100).toFixed(1)))"></div>
+              <div x-html="EmberlynAdmin.lineChart(Object.keys(c.curve), Object.values(c.curve).map(v => +(v * 100).toFixed(1)))"></div>
             </div>
           </template>
           <template x-if="d.curves.length === 0"><div class="text-xs text-slate-500">No retention data yet — run "Recompute retention".</div></template>
@@ -51,7 +51,7 @@
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div class="text-sm font-semibold text-slate-300 mb-3">Retention heatmap</div>
-          <div x-html="AylamAdmin.heatmap(d.curves)"></div>
+          <div x-html="EmberlynAdmin.heatmap(d.curves)"></div>
         </div>
       </div>
     </template>
@@ -62,20 +62,20 @@
       return {
         d: null, error: null,
         async init() {
-          await AylamAdmin.boot('retention');
+          await EmberlynAdmin.boot('retention');
           await this.load();
         },
         async load() {
           try {
-            this.d = await AylamAdmin.api('/admin/retention?limit=60');
+            this.d = await EmberlynAdmin.api('/admin/retention?limit=60');
           } catch (e) { this.error = e.message; }
         },
         async compute() {
           try {
-            await AylamAdmin.api('/admin/cohorts/compute', { method: 'POST', body: { months: 12 } });
-            AylamAdmin.toast('Retention recomputed.');
+            await EmberlynAdmin.api('/admin/cohorts/compute', { method: 'POST', body: { months: 12 } });
+            EmberlynAdmin.toast('Retention recomputed.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

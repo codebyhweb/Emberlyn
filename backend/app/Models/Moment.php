@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Models;
+namespace Emberlyn\Models;
 
-use Aylam\Config\Database;
+use Emberlyn\Config\Database;
 use PDO;
 
 /**
- * Moments — the emotional heart of Aylam. Belongs to a pair (couple).
+ * Moments — the emotional heart of Emberlyn. Belongs to a pair (couple).
  */
 final class Moment
 {

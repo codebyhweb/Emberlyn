@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Checkin;
-use Aylam\Models\Mood;
-use Aylam\Models\Pair;
-use Aylam\Services\RelationshipScoreService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Checkin;
+use Emberlyn\Models\Mood;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\RelationshipScoreService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 4 — Daily emotional check-ins (optional answers + connection score).

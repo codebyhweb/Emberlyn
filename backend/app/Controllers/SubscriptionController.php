@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\SubscriptionPlan;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\BillingService;
-use Aylam\Services\FeatureGate;
-use Aylam\Services\PaymentService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\SubscriptionService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\SubscriptionPlan;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\BillingService;
+use Emberlyn\Services\FeatureGate;
+use Emberlyn\Services\PaymentService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\SubscriptionService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 10 — Subscriptions & plans.
@@ -118,7 +118,7 @@ final class SubscriptionController
         PermissionService::requirePermission($request->admin, 'subscriptions.view');
         $status = (string) $request->input('status', '');
         $coupleId = (int) $request->input('couple_id', 0);
-        $data = \Aylam\Models\Subscription::list($status !== '' ? $status : null, $coupleId > 0 ? $coupleId : null, (int) $request->input('limit', 50), (int) $request->input('offset', 0));
+        $data = \Emberlyn\Models\Subscription::list($status !== '' ? $status : null, $coupleId > 0 ? $coupleId : null, (int) $request->input('limit', 50), (int) $request->input('offset', 0));
         Response::success($data);
     }
 
@@ -143,7 +143,7 @@ final class SubscriptionController
     {
         PermissionService::requirePermission($request->admin, 'subscriptions.manage');
         $id = (int) $request->input('id');
-        $subscription = \Aylam\Models\Subscription::findById($id);
+        $subscription = \Emberlyn\Models\Subscription::findById($id);
         if ($subscription === null) {
             Response::error('Subscription not found.', 'NOT_FOUND', 404);
         }
@@ -156,16 +156,16 @@ final class SubscriptionController
             BillingService::changePlan($id, $planCode);
         }
         if ($status !== '' && in_array($status, ['trialing', 'active', 'past_due', 'cancelled', 'expired', 'suspended'], true)) {
-            \Aylam\Models\Subscription::updateStatus($id, $status);
+            \Emberlyn\Models\Subscription::updateStatus($id, $status);
         }
         if ($cycle !== '' && in_array($cycle, ['monthly', 'yearly'], true)) {
-            \Aylam\Models\Subscription::updateBillingCycle($id, $cycle);
+            \Emberlyn\Models\Subscription::updateBillingCycle($id, $cycle);
         }
         if ($autoRenew !== null) {
-            \Aylam\Models\Subscription::setAutoRenew($id, (bool) $autoRenew);
+            \Emberlyn\Models\Subscription::setAutoRenew($id, (bool) $autoRenew);
         }
         ActivityLogService::log((int) $request->admin['id'], 'subscriptions.update', 'subscription', $id, ['status' => $status, 'plan' => $planCode, 'cycle' => $cycle], $request->ip());
-        Response::success(['subscription' => \Aylam\Models\Subscription::findById($id)], 'Subscription updated.');
+        Response::success(['subscription' => \Emberlyn\Models\Subscription::findById($id)], 'Subscription updated.');
     }
 
     /**

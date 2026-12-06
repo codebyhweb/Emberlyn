@@ -1,9 +1,9 @@
 -- ============================================================
--- Aylam — Phase 11 migration: Admin Core, Auth & Role Management
+-- Emberlyn — Phase 11 migration: Admin Core, Auth & Role Management
 -- Run against an existing Phase 10 database:
---   mysql -u root -p aylam < backend/database/migrations/011_admin.sql
+--   mysql -u root -p emberlyn < backend/database/migrations/011_admin.sql
 -- Then bootstrap a super admin:
---   php backend/bin/admin.php --create-user --name "First Admin" --email admin@aylam.app --password <strong>
+--   php backend/bin/admin.php --create-user --name "First Admin" --email admin@emberlyn.example --password <strong>
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS admin_users (

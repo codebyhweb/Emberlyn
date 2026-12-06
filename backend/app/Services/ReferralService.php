@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\Response;
-use Aylam\Models\CoupleStat;
-use Aylam\Models\Referral;
-use Aylam\Models\Subscription;
-use Aylam\Models\User;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\CoupleStat;
+use Emberlyn\Models\Referral;
+use Emberlyn\Models\Subscription;
+use Emberlyn\Models\User;
 
 /**
  * Phase 10 — Referral growth loop.
@@ -82,12 +82,12 @@ final class ReferralService
             return;
         }
         // Referred user must be paired (activation proof).
-        $pair = \Aylam\Models\Pair::activeForUser($referredUserId);
+        $pair = \Emberlyn\Models\Pair::activeForUser($referredUserId);
         if ($pair === null) {
             return;
         }
         $referrerId = (int) $referral['referrer_user_id'];
-        $referrerPair = \Aylam\Models\Pair::activeForUser($referrerId);
+        $referrerPair = \Emberlyn\Models\Pair::activeForUser($referrerId);
         if ($referrerPair === null) {
             Referral::markRejected((int) $referral['id']);
             return;
@@ -101,7 +101,7 @@ final class ReferralService
             Subscription::extendExpiry((int) $subscription['id'], $newExpiry);
         } else {
             // Grant a short premium trial subscription.
-            $plan = \Aylam\Models\SubscriptionPlan::findByCode('premium');
+            $plan = \Emberlyn\Models\SubscriptionPlan::findByCode('premium');
             if ($plan !== null) {
                 $started = date('Y-m-d');
                 $expires = date('Y-m-d', strtotime('+' . $days . ' days'));

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Core\JWT;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
+use Emberlyn\Core\JWT;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
 
 /**
  * Vault access control.

@@ -34,7 +34,7 @@ export default function SubscriptionScreen({ navigation }: Props) {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>Aylam Premium</Text>
+      <Text style={styles.title}>Emberlyn Premium</Text>
       <Text style={styles.subtitle}>Unlock the full intelligence layer.</Text>
 
       {premium ? (

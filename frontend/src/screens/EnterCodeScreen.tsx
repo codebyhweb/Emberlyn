@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import AylamLogoMark from '../components/AylamLogoMark';
+import EmberlynLogoMark from '../components/EmberlynLogoMark';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { joinSpace } from '../store/slices/authSlice';
@@ -65,7 +65,7 @@ export default function EnterCodeScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.markWrap}>
-            <AylamLogoMark size={56} />
+            <EmberlynLogoMark size={56} />
           </View>
 
           <Text style={styles.title}>Join your space</Text>

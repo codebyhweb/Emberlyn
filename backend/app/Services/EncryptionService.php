@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
 /**
  * AES-256-GCM encryption primitives for the Vault.
@@ -10,7 +10,7 @@ namespace Aylam\Services;
  * - Every file gets a random 96-bit IV and a 128-bit auth tag.
  * - AAD binds the ciphertext to its row (pair + item uuid) so a swapped or
  *   replayed file fails authentication.
- * - File keys are derived per file: HMAC-SHA256(masterKey, "aylam:vault:file:" . uuid),
+ * - File keys are derived per file: HMAC-SHA256(masterKey, "emberlyn:vault:file:" . uuid),
  *   so a single wrapped couple master key yields unique keys per file.
  */
 final class EncryptionService
@@ -33,12 +33,12 @@ final class EncryptionService
      */
     public static function deriveFileKey(string $masterKey, string $fileUuid): string
     {
-        return hash_hmac('sha256', 'aylam:vault:file:' . $fileUuid, $masterKey, true);
+        return hash_hmac('sha256', 'emberlyn:vault:file:' . $fileUuid, $masterKey, true);
     }
 
     public static function aad(int $pairId, string $fileUuid): string
     {
-        return 'aylam:vault:' . $pairId . ':' . $fileUuid;
+        return 'emberlyn:vault:' . $pairId . ':' . $fileUuid;
     }
 
     /**

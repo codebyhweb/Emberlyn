@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
 /**
  * The canonical mood catalog — the single source of truth for labels, emoji,

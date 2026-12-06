@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AnalyticsSession;
+use Emberlyn\Models\AnalyticsSession;
 
 /**
  * Phase 13 — Analytics ingestion: validated event tracking + sessions.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cases — Aylam Admin</title>
+  <title>Cases — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -63,7 +63,7 @@
                       :class="c.status === 'investigating' ? 'bg-sky-500/15 text-sky-400' : c.status === 'resolved' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'"
                       x-text="c.status"></span>
               </td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(c.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(c.created_at)"></td>
               <td class="px-4 py-3 text-right">
                 <button @click="update(c)" class="text-xs text-sky-400 hover:underline mr-3">Advance</button>
                 <a :href="'#'" @click.prevent="showCase(c.id)" class="text-xs text-emerald-400 hover:underline">Details</a>
@@ -94,13 +94,13 @@
             <div class="text-xs text-slate-500 mt-2">Status</div>
             <div class="text-slate-300" x-text="detail.status"></div>
             <div class="text-xs text-slate-500 mt-2">Created</div>
-            <div class="text-slate-300" x-text="AylamAdmin.timeAgo(detail.created_at)"></div>
+            <div class="text-slate-300" x-text="EmberlynAdmin.timeAgo(detail.created_at)"></div>
           </div>
           <div class="text-sm font-semibold text-slate-300">Moderation history</div>
           <template x-for="h in detail.moderation_history || []" :key="h.id">
             <div class="bg-slate-800/50 rounded-lg p-3 text-xs">
               <span class="text-slate-300" x-text="h.action + ' · ' + h.entity_type + ' #' + h.entity_id"></span>
-              <div class="text-slate-500 mt-1" x-text="(h.reason || 'no reason') + ' · ' + AylamAdmin.timeAgo(h.created_at)"></div>
+              <div class="text-slate-500 mt-1" x-text="(h.reason || 'no reason') + ' · ' + EmberlynAdmin.timeAgo(h.created_at)"></div>
             </div>
           </template>
           <template x-if="!(detail.moderation_history || []).length">
@@ -110,7 +110,7 @@
           <template x-for="n in detail.notes || []" :key="n.id">
             <div class="bg-slate-800/50 rounded-lg p-3 text-xs">
               <div class="text-slate-300" x-text="n.note"></div>
-              <div class="text-slate-500 mt-1" x-text="AylamAdmin.timeAgo(n.created_at)"></div>
+              <div class="text-slate-500 mt-1" x-text="EmberlynAdmin.timeAgo(n.created_at)"></div>
             </div>
           </template>
           <template x-if="!(detail.notes || []).length">
@@ -131,48 +131,48 @@
         newCase: { case_type: '', related_entity_type: '', related_entity_id: '' },
         detail: null, noteText: '',
         async init() {
-          await AylamAdmin.boot('cases');
+          await EmberlynAdmin.boot('cases');
           await this.load();
         },
         async load() {
           try {
             const params = new URLSearchParams();
             if (this.status) params.set('status', this.status);
-            const data = await AylamAdmin.api('/admin/cases?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/cases?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
         },
         async createCase() {
           try {
-            await AylamAdmin.api('/admin/cases/create', { method: 'POST', body: this.newCase });
-            AylamAdmin.toast('Case created.');
+            await EmberlynAdmin.api('/admin/cases/create', { method: 'POST', body: this.newCase });
+            EmberlynAdmin.toast('Case created.');
             this.createOpen = false;
             this.newCase = { case_type: '', related_entity_type: '', related_entity_id: '' };
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async update(c) {
           const next = { open: 'investigating', investigating: 'resolved', resolved: 'archived' }[c.status] || 'open';
           try {
-            await AylamAdmin.api('/admin/cases/update', { method: 'PUT', body: { case_id: c.id, status: next } });
-            AylamAdmin.toast('Case #' + c.id + ' → ' + next);
+            await EmberlynAdmin.api('/admin/cases/update', { method: 'PUT', body: { case_id: c.id, status: next } });
+            EmberlynAdmin.toast('Case #' + c.id + ' → ' + next);
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async showCase(id) {
           try {
-            this.detail = await AylamAdmin.api('/admin/cases/' + id);
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+            this.detail = await EmberlynAdmin.api('/admin/cases/' + id);
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async addNote() {
           if (!this.noteText.trim() || !this.detail) return;
           try {
-            await AylamAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'case', target_id: this.detail.id, note: this.noteText, visibility: 'internal' } });
+            await EmberlynAdmin.api('/admin/notes/create', { method: 'POST', body: { target_type: 'case', target_id: this.detail.id, note: this.noteText, visibility: 'internal' } });
             this.noteText = '';
-            AylamAdmin.toast('Note added.');
+            EmberlynAdmin.toast('Note added.');
             await this.showCase(this.detail.id);
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

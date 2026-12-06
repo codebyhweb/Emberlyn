@@ -1,4 +1,4 @@
-# Aylam
+# Emberlyn
 
 > A private couple ecosystem app — moments, memory and shared money.
 
@@ -8,7 +8,7 @@
 
 ## Overview
 
-Aylam is a private space for two people: shared moments, a memory timeline and (in later phases) a
+Emberlyn is a private space for two people: shared moments, a memory timeline and (in later phases) a
 shared vault, finance and a small AI assistant. The backend is deliberately framework-free PHP with a
 hand-rolled router and HS256 JWT so the whole authentication path is auditable.
 
@@ -31,7 +31,7 @@ hand-rolled router and HS256 JWT so the whole authentication path is auditable.
 ## Project Structure
 
 ```
-aylamapp/
+emberlynapp/
 ├── app/` — Expo app
 ├── `backend/` — framework-free PHP API
 ├── `manage/` — admin surface
@@ -41,7 +41,7 @@ aylamapp/
 ## Getting Started
 
 ```bash
-git clone https://github.com/codebyhweb/aylamapp
+git clone https://github.com/codebyhweb/emberlynapp
 ```
 
 ```

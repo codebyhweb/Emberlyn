@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Config;
+namespace Emberlyn\Config;
 
 use PDO;
 

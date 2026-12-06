@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Services\ActivityLogService;
-use Aylam\Services\AdminNotesService;
-use Aylam\Services\PermissionService;
-use Aylam\Services\UserManagementService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Services\ActivityLogService;
+use Emberlyn\Services\AdminNotesService;
+use Emberlyn\Services\PermissionService;
+use Emberlyn\Services\UserManagementService;
 
 /**
  * Phase 12 — User management console.

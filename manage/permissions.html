@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Permissions — Aylam Admin</title>
+  <title>Permissions — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -58,15 +58,15 @@
       return {
         roles: [], grouped: {}, rolePermissions: {}, canManage: false, dirty: {},
         async init() {
-          this.canManage = AylamAdmin.can('permissions.manage');
-          await AylamAdmin.boot('permissions');
+          this.canManage = EmberlynAdmin.can('permissions.manage');
+          await EmberlynAdmin.boot('permissions');
           try {
-            const data = await AylamAdmin.api('/admin/permissions');
+            const data = await EmberlynAdmin.api('/admin/permissions');
             this.grouped = data.permissions || {};
             this.roles = data.roles || [];
             this.rolePermissions = data.role_permissions || {};
             this.dirty = JSON.parse(JSON.stringify(this.rolePermissions));
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         toggle(roleId, permId, checked) {
           const arr = this.dirty[roleId] || (this.dirty[roleId] = []);
@@ -76,13 +76,13 @@
         },
         async save(role) {
           try {
-            await AylamAdmin.api('/admin/permissions/assign', {
+            await EmberlynAdmin.api('/admin/permissions/assign', {
               method: 'POST',
               body: { role_id: role.id, permission_ids: this.dirty[role.id] || [] },
             });
             this.rolePermissions[role.id] = [...(this.dirty[role.id] || [])];
-            AylamAdmin.toast('Permissions saved for ' + role.role_name + '.');
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+            EmberlynAdmin.toast('Permissions saved for ' + role.role_name + '.');
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

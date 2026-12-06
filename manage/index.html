@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aylam Admin</title>
+  <title>Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     // Redirect to dashboard when authed, otherwise to login.
-    if (localStorage.getItem('aylam_admin_token')) {
+    if (localStorage.getItem('emberlyn_admin_token')) {
       location.replace('dashboard.html');
     } else {
       location.replace('login.html');

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Log Explorer — Aylam Admin</title>
+  <title>Log Explorer — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -57,7 +57,7 @@
           <tbody class="text-slate-300">
             <template x-for="l in items" :key="l.id">
               <tr class="border-t border-slate-800">
-                <td class="px-4 py-3 text-xs whitespace-nowrap" x-text="AylamAdmin.timeAgo(l.created_at)"></td>
+                <td class="px-4 py-3 text-xs whitespace-nowrap" x-text="EmberlynAdmin.timeAgo(l.created_at)"></td>
                 <td class="px-4 py-3 text-xs" x-text="l.log_type"></td>
                 <td class="px-4 py-3">
                   <span class="text-[10px] uppercase rounded-full px-2 py-0.5"
@@ -92,7 +92,7 @@
       return {
         items: [], total: 0, q: '', type: '', level: '', correlationId: '', page: 1, limit: 100, error: null,
         async init() {
-          await AylamAdmin.boot('logs');
+          await EmberlynAdmin.boot('logs');
           await this.load();
         },
         async load() {
@@ -100,7 +100,7 @@
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.type) params.set('type', this.type);
             if (this.level) params.set('level', this.level);
-            const data = await AylamAdmin.api('/admin/logs?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/logs?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
@@ -111,18 +111,18 @@
             const params = new URLSearchParams({ q: this.q, limit: this.limit });
             if (this.type) params.set('type', this.type);
             if (this.level) params.set('level', this.level);
-            const data = await AylamAdmin.api('/admin/logs/search?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/logs/search?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async trace() {
           if (!this.correlationId.trim()) return;
           try {
-            const data = await AylamAdmin.api('/admin/logs/trace?correlation_id=' + this.correlationId);
+            const data = await EmberlynAdmin.api('/admin/logs/trace?correlation_id=' + this.correlationId);
             this.items = data.logs || [];
             this.total = this.items.length;
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

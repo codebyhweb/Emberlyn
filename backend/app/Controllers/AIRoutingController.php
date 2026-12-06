@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Services\AIUsageService;
-use Aylam\Services\ModelRouterService;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Services\AIUsageService;
+use Emberlyn\Services\ModelRouterService;
 
 /**
  * Phase 7 — AI routing & usage telemetry.

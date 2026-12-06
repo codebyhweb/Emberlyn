@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reports — Aylam Admin</title>
+  <title>Reports — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -65,7 +65,7 @@
                       :class="r.status === 'open' ? 'bg-amber-500/15 text-amber-400' : r.status === 'resolved' || r.status === 'closed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'"
                       x-text="r.status"></span>
               </td>
-              <td class="px-4 py-3 text-xs" x-text="AylamAdmin.timeAgo(r.created_at)"></td>
+              <td class="px-4 py-3 text-xs" x-text="EmberlynAdmin.timeAgo(r.created_at)"></td>
               <td class="px-4 py-3">
                 <select @change="setStatus(r, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded text-xs text-slate-200 px-1 py-1">
                   <option value="" disabled selected>—</option>
@@ -101,7 +101,7 @@
       return {
         items: [], total: 0, status: '', entityType: '', page: 1, limit: 50, error: null,
         async init() {
-          await AylamAdmin.boot('reports');
+          await EmberlynAdmin.boot('reports');
           await this.load();
         },
         async load() {
@@ -109,17 +109,17 @@
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.status) params.set('status', this.status);
             if (this.entityType) params.set('entity_type', this.entityType);
-            const data = await AylamAdmin.api('/admin/reports?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/reports?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
         },
         async setStatus(r, status) {
           try {
-            await AylamAdmin.api('/admin/reports/update-status', { method: 'PUT', body: { id: r.id, status } });
-            AylamAdmin.toast('Report #' + r.id + ' → ' + status);
+            await EmberlynAdmin.api('/admin/reports/update-status', { method: 'PUT', body: { id: r.id, status } });
+            EmberlynAdmin.toast('Report #' + r.id + ' → ' + status);
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

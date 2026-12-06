@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\FeatureFlag;
-use Aylam\Models\SystemLog;
+use Emberlyn\Models\FeatureFlag;
+use Emberlyn\Models\SystemLog;
 
 /**
  * Phase 15 — Feature flag management.

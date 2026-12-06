@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Controllers;
+namespace Emberlyn\Controllers;
 
-use Aylam\Core\Request;
-use Aylam\Core\Response;
-use Aylam\Models\Pair;
-use Aylam\Models\Task;
-use Aylam\Models\TaskAttachment;
-use Aylam\Services\AnalyticsService;
-use Aylam\Services\EventDispatcher;
-use Aylam\Services\GamificationService;
-use Aylam\Services\MediaUploader;
-use Aylam\Services\RecurrenceService;
-use Aylam\Services\StreakService;
-use Aylam\Services\Validator;
+use Emberlyn\Core\Request;
+use Emberlyn\Core\Response;
+use Emberlyn\Models\Pair;
+use Emberlyn\Models\Task;
+use Emberlyn\Models\TaskAttachment;
+use Emberlyn\Services\AnalyticsService;
+use Emberlyn\Services\EventDispatcher;
+use Emberlyn\Services\GamificationService;
+use Emberlyn\Services\MediaUploader;
+use Emberlyn\Services\RecurrenceService;
+use Emberlyn\Services\StreakService;
+use Emberlyn\Services\Validator;
 
 /**
  * Phase 5 — Shared tasks.

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Models\AdminNote;
-use Aylam\Models\InvestigationCase;
-use Aylam\Models\ModerationAction;
+use Emberlyn\Models\AdminNote;
+use Emberlyn\Models\InvestigationCase;
+use Emberlyn\Models\ModerationAction;
 
 /**
  * Phase 12 — Investigation case management.

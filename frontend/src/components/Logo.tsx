@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import AylamLogoMark from './AylamLogoMark';
+import EmberlynLogoMark from './EmberlynLogoMark';
 
 /**
  * Stacked brand lockup — mark above the serif wordmark and italic slogan.
@@ -9,8 +9,8 @@ import AylamLogoMark from './AylamLogoMark';
 export default function Logo({ size = 96 }: { size?: number }) {
   return (
     <View style={styles.wrap}>
-      <AylamLogoMark size={size} />
-      <Text style={styles.name}>Aylam</Text>
+      <EmberlynLogoMark size={size} />
+      <Text style={styles.name}>Emberlyn</Text>
       <Text style={styles.tagline}>The moments between us.</Text>
     </View>
   );

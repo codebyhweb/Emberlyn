@@ -1,20 +1,20 @@
 /* ============================================================
- * Aylam Admin Panel — shared client
+ * Emberlyn Admin Panel — shared client
  * Vanilla JS + Alpine.js + Tailwind (CDN). Talks to the Core PHP
  * admin API (backend/public/index.php).
  * ============================================================ */
 
-window.AylamAdmin = (function () {
+window.EmberlynAdmin = (function () {
   'use strict';
 
-  // API base — override with ?api=<url> or localStorage 'aylam_api_url'.
+  // API base — override with ?api=<url> or localStorage 'emberlyn_api_url'.
   const API_BASE =
     new URLSearchParams(location.search).get('api') ||
-    localStorage.getItem('aylam_api_url') ||
+    localStorage.getItem('emberlyn_api_url') ||
     'http://localhost:7000';
 
-  const TOKEN_KEY = 'aylam_admin_token';
-  const PROFILE_KEY = 'aylam_admin_profile';
+  const TOKEN_KEY = 'emberlyn_admin_token';
+  const PROFILE_KEY = 'emberlyn_admin_profile';
 
   function token() {
     return localStorage.getItem(TOKEN_KEY);
@@ -73,7 +73,7 @@ window.AylamAdmin = (function () {
   function logout() {
     setToken(null);
     setProfile(null);
-    localStorage.removeItem('aylam_admin_permissions');
+    localStorage.removeItem('emberlyn_admin_permissions');
   }
 
   async function requireAuth() {
@@ -84,7 +84,7 @@ window.AylamAdmin = (function () {
     try {
       const data = await api('/admin/auth/me');
       setProfile(data.admin);
-      localStorage.setItem('aylam_admin_permissions', JSON.stringify(data.admin.permissions || []));
+      localStorage.setItem('emberlyn_admin_permissions', JSON.stringify(data.admin.permissions || []));
       return data.admin;
     } catch (e) {
       logout();
@@ -94,7 +94,7 @@ window.AylamAdmin = (function () {
   }
 
   function can(permission) {
-    const perms = JSON.parse(localStorage.getItem('aylam_admin_permissions') || '[]');
+    const perms = JSON.parse(localStorage.getItem('emberlyn_admin_permissions') || '[]');
     return perms.includes('*') || perms.includes(permission);
   }
 
@@ -179,12 +179,12 @@ window.AylamAdmin = (function () {
     layout.innerHTML = `
       <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-30">
         <div class="px-5 py-5 border-b border-slate-800">
-          <div class="text-emerald-400 font-extrabold text-lg tracking-tight">Aylam<span class="text-slate-400"> Admin</span></div>
+          <div class="text-emerald-400 font-extrabold text-lg tracking-tight">Emberlyn<span class="text-slate-400"> Admin</span></div>
           <div class="text-[11px] text-slate-500 mt-0.5">The moments between us.</div>
         </div>
         <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">${items}</nav>
         <div class="p-4 border-t border-slate-800">
-          <button onclick="window.AylamAdmin.doLogout()" class="w-full text-left text-sm text-slate-400 hover:text-red-400 flex items-center gap-2 px-2 py-1">
+          <button onclick="window.EmberlynAdmin.doLogout()" class="w-full text-left text-sm text-slate-400 hover:text-red-400 flex items-center gap-2 px-2 py-1">
             ⏻ Sign out
           </button>
         </div>

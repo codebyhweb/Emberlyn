@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MeResponse } from '../types';
 
-const ACCESS_TOKEN_KEY = '@aylam/access_token';
-const SESSION_KEY = '@aylam/session';
+const ACCESS_TOKEN_KEY = '@emberlyn/access_token';
+const SESSION_KEY = '@emberlyn/session';
 
 /**
  * Persists the JWT (and a cached session snapshot) in AsyncStorage so

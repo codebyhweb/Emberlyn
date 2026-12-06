@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Aylam\Services;
+namespace Emberlyn\Services;
 
-use Aylam\Config\Database;
-use Aylam\Models\AIInsight;
+use Emberlyn\Config\Database;
+use Emberlyn\Models\AIInsight;
 
 /**
  * Relationship Intelligence Engine.
  *
  * Produces safe, deterministic insights and recommendations from the
- * couple's real Aylam data (moods, messages, memories, goals, finance).
+ * couple's real Emberlyn data (moods, messages, memories, goals, finance).
  * Insights are persisted to ai_insights; recommendations are computed on
  * read. The optional AI narrative layer (LLM) can enrich these later
  * without replacing the deterministic core.
@@ -238,7 +238,7 @@ final class InsightEngineService
         $stmt->execute(['p' => $pairId]);
         $titles = [];
         foreach ($stmt->fetchAll() as $budget) {
-            $spent = \Aylam\Models\Budget::spentForBudget(
+            $spent = \Emberlyn\Models\Budget::spentForBudget(
                 $pairId,
                 $budget['category'],
                 $budget['start_date'],

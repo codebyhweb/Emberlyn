@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roles — Aylam Admin</title>
+  <title>Roles — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -67,13 +67,13 @@
         roles: [], canManage: false, modal: false, editingId: 0, error: null,
         form: { role_name: '', description: '' },
         async init() {
-          this.canManage = AylamAdmin.can('roles.manage');
-          await AylamAdmin.boot('roles');
+          this.canManage = EmberlynAdmin.can('roles.manage');
+          await EmberlynAdmin.boot('roles');
           await this.load();
         },
         async load() {
           try {
-            const data = await AylamAdmin.api('/admin/roles');
+            const data = await EmberlynAdmin.api('/admin/roles');
             this.roles = data.roles || [];
           } catch (e) { this.error = e.message; }
         },
@@ -82,23 +82,23 @@
         async save() {
           try {
             if (this.editingId) {
-              await AylamAdmin.api('/admin/roles/update', { method: 'PUT', body: { id: this.editingId, ...this.form } });
-              AylamAdmin.toast('Role updated.');
+              await EmberlynAdmin.api('/admin/roles/update', { method: 'PUT', body: { id: this.editingId, ...this.form } });
+              EmberlynAdmin.toast('Role updated.');
             } else {
-              await AylamAdmin.api('/admin/roles/create', { method: 'POST', body: this.form });
-              AylamAdmin.toast('Role created.');
+              await EmberlynAdmin.api('/admin/roles/create', { method: 'POST', body: this.form });
+              EmberlynAdmin.toast('Role created.');
             }
             this.modal = false;
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async remove(role) {
           if (!confirm('Delete role "' + role.role_name + '"?')) return;
           try {
-            await AylamAdmin.api('/admin/roles/delete', { method: 'DELETE', body: { id: role.id } });
-            AylamAdmin.toast('Role deleted.');
+            await EmberlynAdmin.api('/admin/roles/delete', { method: 'DELETE', body: { id: role.id } });
+            EmberlynAdmin.toast('Role deleted.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }

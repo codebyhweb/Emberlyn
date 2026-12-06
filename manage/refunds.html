@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Refunds — Aylam Admin</title>
+  <title>Refunds — Emberlyn Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -107,7 +107,7 @@
         items: [], total: 0, status: '', page: 1, limit: 50, error: null,
         createOpen: false, form: { payment_id: '', amount: '', reason: '', reason_code: 'customer_request' },
         async init() {
-          await AylamAdmin.boot('refunds');
+          await EmberlynAdmin.boot('refunds');
           const pm = new URLSearchParams(location.search).get('payment_id');
           if (pm) { this.createOpen = true; this.form.payment_id = pm; }
           await this.load();
@@ -116,26 +116,26 @@
           try {
             const params = new URLSearchParams({ limit: this.limit, offset: (this.page - 1) * this.limit });
             if (this.status) params.set('status', this.status);
-            const data = await AylamAdmin.api('/admin/refunds?' + params.toString());
+            const data = await EmberlynAdmin.api('/admin/refunds?' + params.toString());
             this.items = data.items || [];
             this.total = data.total || 0;
           } catch (e) { this.error = e.message; }
         },
         async create() {
           try {
-            await AylamAdmin.api('/admin/refunds/create', { method: 'POST', body: this.form });
+            await EmberlynAdmin.api('/admin/refunds/create', { method: 'POST', body: this.form });
             this.createOpen = false;
-            AylamAdmin.toast('Refund created.');
+            EmberlynAdmin.toast('Refund created.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
         async act(id, action) {
           if (!confirm('Process refund ' + action + '?')) return;
           try {
-            await AylamAdmin.api('/admin/refunds/' + id + '/' + action, { method: 'POST' });
-            AylamAdmin.toast('Refund ' + action + 'd.');
+            await EmberlynAdmin.api('/admin/refunds/' + id + '/' + action, { method: 'POST' });
+            EmberlynAdmin.toast('Refund ' + action + 'd.');
             await this.load();
-          } catch (e) { AylamAdmin.toast(e.message, 'error'); }
+          } catch (e) { EmberlynAdmin.toast(e.message, 'error'); }
         },
       };
     }
