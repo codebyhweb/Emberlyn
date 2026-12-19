@@ -1,0 +1,25 @@
+﻿{
+  "expo": {
+    "name": "Emberlyn",
+    "slug": "emberlyn",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1220",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.emberlyn.example"
+    },
+    "android": {
+      "package": "com.emberlyn.example"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "apiBaseUrl": "local://api"
+    },
+    "plugins": []
+  }
+}
+

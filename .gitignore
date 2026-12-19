@@ -1,48 +1,34 @@
-# Dependencies
-node_modules/
-vendor/
-.venv/
-venv/
-__pycache__/
-.pytest_cache/
+# dependencies
+/node_modules/
 
-# Secrets — never commit these
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# environment
 .env
 .env.local
-.env.production
-.env.cpanel.example
-config.php
-config.local.php
-credentials.json
-*.pem
+
+# native
+*.orig.*
+*.jks
+*.p8
+*.p12
 *.key
+*.mobileprovision
 
-# Runtime / build output
-dist/
-build/
-.cache/
-cache/
-storage/logs/
-logs/
-*.log
-error_log*
+# Metro
+.metro-health-check*
 
-# Databases and archives
-*.sqlite
-*.sqlite3
-*.db
-*.db-shm
-*.db-wal
-*.zip
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
 
-!.env.example
-
-# OS / editor
+# macOS / Windows / editor
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
-
-# User uploads
-backend/storage/chat/
-backend/storage/moments/
